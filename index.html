@@ -3541,6 +3541,22 @@ html:root #pulau.aktif:not(.selesai) .pl-mini{display:block;width:34px;height:25
 #pulau[data-api="2"] .pm-f2{opacity:0}
 #pulau:not(.jalan) .pl-mini *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#pulau .pl-mini *{animation:none!important}.pa-garis{stroke-dashoffset:0}}
+
+/* karakter belajar (cowok/cewek) */
+#pulau .pl-belajar{margin:-2px 0 0}
+#pulau .kb-wrap{position:relative;height:170px;aspect-ratio:400/390;margin:0 auto}
+#pulau .kb-wrap>*{position:absolute;left:0;top:0;width:100%;height:100%}
+#pulau .kb-cv{pointer-events:none}
+#pulau .pl-kar{display:flex;gap:8px;align-items:center}
+#pulau .pl-kar span{font-size:12px;font-weight:600;opacity:.72;margin-right:2px}
+#pulau .pl-kar button{flex:1;padding:7px 4px;border-radius:999px;border:0;background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600}
+#pulau .pl-kar button[aria-pressed="true"]{background:#fff;color:#0A1A10}
+html:root[data-skin="natal"] #pulau .pl-kar button[aria-pressed="true"]{background:#fff;color:#8a1020}
+html:root[data-skin="piksel"] #pulau .pl-kar button{border-radius:4px}
+html:root[data-skin="piksel"] #pulau .pl-kar button[aria-pressed="true"]{background:#FFD23F;color:#2b2150}
+#pulau .pm-c{display:none}
+#pulau[data-kar="f"] .pm-c{display:inline}
+#pulau[data-kar="f"] .pm-m{display:none}
 /* ===== lagu sendiri ===== */
 #pulau .pl-besar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#pulau .pl-besar::-webkit-scrollbar{display:none}
 #pulau .pl-saya{display:none;flex-direction:column;gap:10px;text-align:left}
@@ -3630,9 +3646,267 @@ html:root[data-skin="piksel"] #pulau .pl-main{background:#FFD23F;color:#2b2150}
 
 </style>
 <script>
+/* Karakter belajar (cowok/cewek) untuk Dynamic Island: SVG + canvas api, tahap mengikuti progres timer */
+window.KarBelajar=(function(){
+var DATA={"m": {"svg": "<svg class=\"kb-svg\" viewBox=\"0 0 400 390\" role=\"presentation\" focusable=\"false\" style=\"overflow:visible\"><defs><linearGradient id=\"pcm_skinBase\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F7D5BE\" /><stop offset=\"100%\" stop-color=\"#E7B79A\" /></linearGradient><linearGradient id=\"pcm_skinShade\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#D7A184\" /><stop offset=\"100%\" stop-color=\"#C1876A\" /></linearGradient><linearGradient id=\"pcm_intenseFaceShadow\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#3B282A\" stop-opacity=\"0.88\" /><stop offset=\"68%\" stop-color=\"#5B3D3B\" stop-opacity=\"0.62\" /><stop offset=\"100%\" stop-color=\"#5B3D3B\" stop-opacity=\"0\" /></linearGradient><linearGradient id=\"pcm_shirtWhite\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F8F9FB\" /><stop offset=\"65%\" stop-color=\"#E6E9F0\" /><stop offset=\"100%\" stop-color=\"#CED4E0\" /></linearGradient><linearGradient id=\"pcm_shirtShadow\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#C7CDD9\" /><stop offset=\"100%\" stop-color=\"#AEB6C6\" /></linearGradient><linearGradient id=\"pcm_hairDark\" x1=\"20%\" y1=\"0%\" x2=\"80%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#3A2821\" /><stop offset=\"55%\" stop-color=\"#251915\" /><stop offset=\"100%\" stop-color=\"#18100D\" /></linearGradient><linearGradient id=\"pcm_hairRim\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#A86B43\" /><stop offset=\"100%\" stop-color=\"#593828\" /></linearGradient><radialGradient id=\"pcm_deskAmbient\" cx=\"50%\" cy=\"55%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#FDBA74\" stop-opacity=\"0.22\" /><stop offset=\"65%\" stop-color=\"#F97316\" stop-opacity=\"0.06\" /><stop offset=\"100%\" stop-color=\"#000000\" stop-opacity=\"0\" /></radialGradient><filter id=\"pcm_eyeGlow\" x=\"-60%\" y=\"-60%\" width=\"220%\" height=\"220%\"><feGaussianBlur stdDeviation=\"2.5\" result=\"blur\" /><feMerge><feMergeNode in=\"blur\" /><feMergeNode in=\"SourceGraphic\" /></feMerge></filter></defs><ellipse id=\"pcm_desk-glow\" cx=\"200\" cy=\"312\" rx=\"145\" ry=\"42\" fill=\"url(#pcm_deskAmbient)\" /><g id=\"pcm_desk-papers\" transform=\"translate(200, 326)\"><g transform=\"translate(-74, -4) rotate(-14)\"><rect x=\"-42\" y=\"-22\" width=\"84\" height=\"46\" rx=\"2\" fill=\"#DCE1EA\" stroke=\"#262933\" stroke-width=\"1.3\" /><line x1=\"-32\" y1=\"-12\" x2=\"26\" y2=\"-12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-32\" y1=\"-4\" x2=\"32\" y2=\"-4\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-32\" y1=\"4\" x2=\"18\" y2=\"4\" stroke=\"#F472B6\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\"0.7\" /><line x1=\"-32\" y1=\"12\" x2=\"28\" y2=\"12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g><g transform=\"translate(76, -2) rotate(12)\"><rect x=\"-42\" y=\"-22\" width=\"84\" height=\"46\" rx=\"2\" fill=\"#E4E8F0\" stroke=\"#262933\" stroke-width=\"1.3\" /><line x1=\"-30\" y1=\"-12\" x2=\"28\" y2=\"-12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-30\" y1=\"-4\" x2=\"20\" y2=\"-4\" stroke=\"#FACC15\" stroke-width=\"2.8\" stroke-linecap=\"round\" opacity=\"0.8\" /><line x1=\"-30\" y1=\"4\" x2=\"30\" y2=\"4\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-30\" y1=\"12\" x2=\"14\" y2=\"12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g></g><g id=\"pcm_character-body\" transform=\"translate(200, 276)\"><g id=\"pcm_torso-group\"><ellipse cx=\"0\" cy=\"24\" rx=\"58\" ry=\"12\" fill=\"#181A22\" opacity=\"0.85\" /><path d=\"M -52 14 C -58 -16, -54 -56, -42 -72 C -32 -83, -18 -86, 0 -86 C 18 -86, 32 -83, 42 -72 C 54 -56, 58 -16, 52 14 C 36 22, -36 22, -52 14 Z\" fill=\"url(#pcm_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path d=\"M 38 -74 C 55 -66, 67 -42, 69 -22 C 58 -16, 46 -18, 39 -24 Z\" fill=\"url(#pcm_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path d=\"M 41 -25 C 48 -20, 58 -19, 67 -23 C 64 -17, 51 -14, 41 -20 Z\" fill=\"#8D95A5\" /><path d=\"M -38 -74 C -55 -66, -67 -42, -69 -22 C -58 -16, -46 -18, -39 -24 Z\" fill=\"url(#pcm_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path d=\"M -41 -25 C -48 -20, -58 -19, -67 -23 C -64 -17, -51 -14, -41 -20 Z\" fill=\"#8D95A5\" /><path d=\"M -38 -52 C -26 -36, -18 -14, -22 14 L -48 12 C -52 -10, -48 -36, -38 -52 Z\" fill=\"url(#pcm_shirtShadow)\" opacity=\"0.65\" /><path d=\"M 36 -50 C 26 -32, 24 -10, 28 14 L 49 12 C 52 -10, 46 -34, 36 -50 Z\" fill=\"url(#pcm_shirtShadow)\" opacity=\"0.55\" /><path d=\"M -18 -46 Q -8 -24 -12 4 M 15 -42 Q 10 -20 16 6 M -6 -58 Q 2 -48 10 -58\" fill=\"none\" stroke=\"#9AA3B5\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><path d=\"M -21 -83 C -14 -68, 14 -68, 21 -83 C 14 -87, -14 -87, -21 -83 Z\" fill=\"#D5DAE4\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M -17 -83 C -11 -72, 11 -72, 17 -83\" fill=\"none\" stroke=\"#221D1E\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g><g id=\"pcm_head-pivot\" transform=\"translate(0, -84)\"><path d=\"M -13 -16 L -14 6 C -8 12, 8 12, 14 6 L 13 -16 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" /><path d=\"M -12 -12 C -6 -4, 6 -4, 12 -12 L 12 -16 L -12 -16 Z\" fill=\"url(#pcm_skinShade)\" /><g id=\"pcm_hair-back\"><path d=\"M -38 -52 C -46 -34, -42 -14, -30 -8 C -12 -2, 12 -2, 30 -8 C 42 -14, 46 -34, 38 -52 Z\" fill=\"#1B120F\" stroke=\"#120B09\" stroke-width=\"1.5\" /></g><g transform=\"translate(-33, -36)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.5\" ry=\"8.5\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M 1 -4 C -2 -2, -2 2, 1 4\" fill=\"none\" stroke=\"#B88065\" stroke-width=\"1.4\" stroke-linecap=\"round\" /></g><g transform=\"translate(33, -36)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.5\" ry=\"8.5\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M -1 -4 C 2 -2, 2 2, -1 4\" fill=\"none\" stroke=\"#B88065\" stroke-width=\"1.4\" stroke-linecap=\"round\" /></g><path d=\"M -32 -54 C -33 -34, -29 -20, -16 -11 C -7 -5, 7 -5, 16 -11 C 29 -20, 33 -34, 32 -54 C 30 -74, -30 -74, -32 -54 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.8\" /><path d=\"M -29 -28 C -24 -18, -12 -9, 0 -7 C -10 -11, -21 -19, -29 -28 Z\" fill=\"url(#pcm_skinShade)\" opacity=\"0.6\" /><path id=\"pcm_intense-shadow-overlay\" d=\"M -32 -54 C -33 -40, -30 -32, -24 -28 C -10 -24, 10 -24, 24 -28 C 30 -32, 33 -40, 32 -54 C 30 -74, -30 -74, -32 -54 Z\" fill=\"url(#pcm_intenseFaceShadow)\" opacity=\"0\" /><ellipse cx=\"-18\" cy=\"-26\" rx=\"5.5\" ry=\"2.8\" fill=\"#E87A6B\" opacity=\"0.22\" /><ellipse cx=\"18\" cy=\"-26\" rx=\"5.5\" ry=\"2.8\" fill=\"#E87A6B\" opacity=\"0.22\" /><path d=\"M -1 -33 L -2.5 -26 L 1 -25\" fill=\"none\" stroke=\"#9C6850\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g id=\"pcm_brows-group\"><path id=\"pcm_brow-l\" d=\"M -21 -43 Q -14 -45.5 -8 -43\" fill=\"none\" stroke=\"#241814\" stroke-width=\"2\" stroke-linecap=\"round\" /><path id=\"pcm_brow-r\" d=\"M 8 -43 Q 14 -45.5 21 -43\" fill=\"none\" stroke=\"#241814\" stroke-width=\"2\" stroke-linecap=\"round\" /></g><g id=\"pcm_eyes-normal\"><g id=\"pcm_eye-l-norm\" transform=\"translate(-14, -35)\"><path d=\"M -6 -1.5 Q 0 -4.5 6 -1\" fill=\"none\" stroke=\"#1E1615\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"0.8\" rx=\"3.4\" ry=\"3.8\" fill=\"#2A1D19\" /><circle cx=\"-1.1\" cy=\"-0.6\" r=\"1.2\" fill=\"#FFFFFF\" /></g><g id=\"pcm_eye-r-norm\" transform=\"translate(14, -35)\"><path d=\"M -6 -1 Q 0 -4.5 6 -1.5\" fill=\"none\" stroke=\"#1E1615\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"0.8\" rx=\"3.4\" ry=\"3.8\" fill=\"#2A1D19\" /><circle cx=\"-1.1\" cy=\"-0.6\" r=\"1.2\" fill=\"#FFFFFF\" /></g></g><g id=\"pcm_eyes-burning\" opacity=\"0\" filter=\"url(#pcm_eyeGlow)\"><g transform=\"translate(-14, -35)\"><path d=\"M -6 -2 L 6 0.5\" stroke=\"#1A1110\" stroke-width=\"2.4\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1\" rx=\"3.6\" ry=\"3.2\" fill=\"#FBBF24\" /><circle cx=\"0\" cy=\"1\" r=\"1.6\" fill=\"#FEF9C3\" /></g><g transform=\"translate(14, -35)\"><path d=\"M -6 0.5 L 6 -2\" stroke=\"#1A1110\" stroke-width=\"2.4\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1\" rx=\"3.6\" ry=\"3.2\" fill=\"#FBBF24\" /><circle cx=\"0\" cy=\"1\" r=\"1.6\" fill=\"#FEF9C3\" /></g></g><g id=\"pcm_eyes-shocked\" opacity=\"0\"><g transform=\"translate(-14, -36)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.2\" ry=\"5.6\" fill=\"#FFFFFF\" stroke=\"#221D1E\" stroke-width=\"1.5\" /><circle cx=\"0.5\" cy=\"-1.4\" r=\"2.6\" fill=\"#261A16\" /><circle cx=\"-0.6\" cy=\"-2.4\" r=\"1.1\" fill=\"#FFFFFF\" /></g><g transform=\"translate(14, -36)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.2\" ry=\"5.6\" fill=\"#FFFFFF\" stroke=\"#221D1E\" stroke-width=\"1.5\" /><circle cx=\"0.5\" cy=\"-1.4\" r=\"2.6\" fill=\"#261A16\" /><circle cx=\"-0.6\" cy=\"-2.4\" r=\"1.1\" fill=\"#FFFFFF\" /></g></g><g id=\"pcm_mouth-group\" transform=\"translate(0, -17)\"><path id=\"pcm_mouth-calm\" d=\"M -4.5 0 Q 0 1.8 4.5 0\" fill=\"none\" stroke=\"#8C5846\" stroke-width=\"1.7\" stroke-linecap=\"round\" /><ellipse id=\"pcm_mouth-shocked\" cx=\"0\" cy=\"1\" rx=\"3.4\" ry=\"4.2\" fill=\"#C97A6B\" stroke=\"#7A4338\" stroke-width=\"1.3\" opacity=\"0\" /></g><g id=\"pcm_worn-glasses\" transform=\"translate(0, -35)\"><circle cx=\"-14\" cy=\"0\" r=\"10.2\" fill=\"rgba(255, 255, 255, 0.08)\" stroke=\"#231F20\" stroke-width=\"1.7\" /><circle cx=\"14\" cy=\"0\" r=\"10.2\" fill=\"rgba(255, 255, 255, 0.08)\" stroke=\"#231F20\" stroke-width=\"1.7\" /><path d=\"M -3.8 -0.5 Q 0 -2.5 3.8 -0.5\" fill=\"none\" stroke=\"#231F20\" stroke-width=\"1.7\" stroke-linecap=\"round\" /><line x1=\"-24.2\" y1=\"-1\" x2=\"-31\" y2=\"-3.5\" stroke=\"#231F20\" stroke-width=\"1.5\" /><line x1=\"24.2\" y1=\"-1\" x2=\"31\" y2=\"-3.5\" stroke=\"#231F20\" stroke-width=\"1.5\" /><path d=\"M -19 -4 L -15 -7\" stroke=\"#FFFFFF\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.45\" /><path d=\"M 9 -4 L 13 -7\" stroke=\"#FFFFFF\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.45\" /></g><g id=\"pcm_hair-front\" transform=\"translate(0, -56)\"><path d=\"M -37 22 C -43 6, -42 -16, -26 -26 C -16 -32, -4 -33, 6 -31 C 19 -33, 33 -25, 39 -10 C 44 4, 41 18, 35 24 C 33 14, 29 5, 24 0 C 23 9, 19 16, 14 20 C 13 10, 9 2, 3 -3 C 1 7, -3 15, -8 19 C -9 9, -13 2, -18 -2 C -21 7, -26 15, -37 22 Z\" fill=\"url(#pcm_hairDark)\" stroke=\"#140D0B\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M -18 -28 C -22 -36, -12 -40, -5 -33 M 4 -31 C 10 -39, 21 -37, 18 -28 M -36 -6 C -44 -8, -45 2, -39 6 M 37 -4 C 45 -6, 45 4, 39 8\" fill=\"none\" stroke=\"#251915\" stroke-width=\"2.4\" stroke-linecap=\"round\" /><path d=\"M -24 -18 C -16 -24, -6 -24, 1 -19 M 9 -20 C 17 -24, 26 -20, 30 -12 M -20 -6 C -17 0, -14 4, -12 7 M 12 -6 C 15 0, 17 5, 17 8\" fill=\"none\" stroke=\"url(#pcm_hairRim)\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\"0.85\" /></g></g><g id=\"pcm_open-textbook\" transform=\"translate(0, 48)\"><path d=\"M -68 12 L -4 18 L 68 12 L 64 17 L -4 23 L -64 17 Z\" fill=\"#334155\" stroke=\"#1E293B\" stroke-width=\"1.3\" /><path d=\"M -64 12 C -46 4, -22 5, -2 13 L -2 -18 C -22 -25, -45 -24, -60 -16 Z\" fill=\"#F8FAFC\" stroke=\"#262933\" stroke-width=\"1.5\" stroke-linejoin=\"round\" /><path d=\"M 64 12 C 46 4, 22 5, -2 13 L -2 -18 C 22 -25, 45 -24, 60 -16 Z\" fill=\"#F1F5F9\" stroke=\"#262933\" stroke-width=\"1.5\" stroke-linejoin=\"round\" /><g opacity=\"0.88\"><line x1=\"-51\" y1=\"-11\" x2=\"-14\" y2=\"-13\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"-52\" y1=\"-4\" x2=\"-16\" y2=\"-6\" stroke=\"#FACC15\" stroke-width=\"3.6\" stroke-linecap=\"round\" /><line x1=\"-50\" y1=\"3\" x2=\"-22\" y2=\"1\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"-48\" y1=\"8\" x2=\"-18\" y2=\"6\" stroke=\"#F472B6\" stroke-width=\"3.2\" stroke-linecap=\"round\" /></g><g opacity=\"0.88\"><line x1=\"12\" y1=\"-13\" x2=\"50\" y2=\"-11\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"14\" y1=\"-6\" x2=\"48\" y2=\"-4\" stroke=\"#4ADE80\" stroke-width=\"3.6\" stroke-linecap=\"round\" /><line x1=\"12\" y1=\"1\" x2=\"42\" y2=\"3\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"16\" y1=\"6\" x2=\"51\" y2=\"8\" stroke=\"#FACC15\" stroke-width=\"3.2\" stroke-linecap=\"round\" /></g><g id=\"pcm_desk-glasses\" transform=\"translate(-32, -2) rotate(-14)\" opacity=\"0\"><circle cx=\"-11\" cy=\"0\" r=\"8.5\" fill=\"rgba(255,255,255,0.25)\" stroke=\"#1E1B18\" stroke-width=\"1.7\" /><circle cx=\"11\" cy=\"0\" r=\"8.5\" fill=\"rgba(255,255,255,0.25)\" stroke=\"#1E1B18\" stroke-width=\"1.7\" /><path d=\"M -2.5 0 Q 0 -2 2.5 0\" fill=\"none\" stroke=\"#1E1B18\" stroke-width=\"1.6\" /><path d=\"M -19 -2 L -26 -11\" stroke=\"#1E1B18\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><path d=\"M 19 -2 L 24 -12\" stroke=\"#1E1B18\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g></g><g id=\"pcm_arms-writing-pose\"><g id=\"pcm_left-arm-desk\"><path d=\"M 52 -22 C 60 -4, 56 18, 42 28 C 32 34, 22 36, 16 34 C 13 31, 15 24, 22 22 C 32 19, 40 8, 40 -22 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 27 20 L 33 28\" stroke=\"#1E2028\" stroke-width=\"4.5\" stroke-linecap=\"round\" /></g><g id=\"pcm_right-arm-writing\"><path d=\"M -52 -22 C -60 -4, -55 18, -38 28 C -26 34, -14 36, -8 33 C -4 30, -6 23, -14 21 C -26 18, -38 8, -40 -22 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><g id=\"pcm_writing-hand-group\" transform=\"translate(-10, 28)\"><line x1=\"-12\" y1=\"-18\" x2=\"6\" y2=\"12\" stroke=\"#18181B\" stroke-width=\"3\" stroke-linecap=\"round\" /><polygon points=\"5,10 8,15 3,12\" fill=\"#94A3B8\" /><ellipse cx=\"-2\" cy=\"-1\" rx=\"7\" ry=\"5\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g></g></g><g id=\"pcm_arms-chin-pose\" opacity=\"0\"><path d=\"M 52 -22 C 62 -4, 64 18, 52 24 C 42 28, 34 10, 26 -24 C 24 -32, 32 -36, 37 -28 C 43 -16, 46 2, 48 8 C 49 -2, 46 -14, 42 -22 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 24 -26 C 21 -35, 27 -44, 34 -42 C 39 -40, 38 -30, 34 -23 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M -52 -22 C -58 -2, -52 20, -34 28 C -22 33, -12 34, -7 31 C -4 28, -6 22, -14 20 C -26 17, -38 6, -40 -22 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><g id=\"pcm_writing-hand-chin\" transform=\"translate(-9, 27)\"><line x1=\"-10\" y1=\"-19\" x2=\"5\" y2=\"11\" stroke=\"#18181B\" stroke-width=\"3\" stroke-linecap=\"round\" /><ellipse cx=\"-2\" cy=\"-2\" rx=\"6.5\" ry=\"4.8\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g></g><g id=\"pcm_arms-folded-pose\" opacity=\"0\"><path d=\"M -52 -22 C -58 -4, -50 18, -28 22 L 26 22 C 34 22, 36 12, 26 10 L -26 10 C -36 8, -40 -6, -40 -22 Z\" fill=\"url(#pcm_skinShade)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 52 -22 C 58 -4, 50 20, 26 24 L -32 24 C -40 24, -40 13, -30 12 L 24 12 C 36 10, 40 -6, 40 -22 Z\" fill=\"url(#pcm_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /></g></g></svg>", "st": [{"headY": -84, "headTilt": -2, "torsoScaleY": 1, "torsoY": 0, "pose": "writing", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0, "writeSpeed": 6.5, "writeAmp": 3.2, "auraType": "none", "sparkCount": 0, "deskGlowOpacity": 0.45}, {"headY": -81, "headTilt": -8.5, "torsoScaleY": 0.99, "torsoY": 2, "pose": "chin", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0, "writeSpeed": 5.5, "writeAmp": 2.8, "auraType": "sparks_gentle", "sparkCount": 10, "deskGlowOpacity": 0.65}, {"headY": -78, "headTilt": 3.5, "torsoScaleY": 0.97, "torsoY": 4, "pose": "writing", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0.15, "writeSpeed": 11.5, "writeAmp": 4.5, "auraType": "sparks_intense", "sparkCount": 22, "deskGlowOpacity": 0.85}, {"headY": -77, "headTilt": 1.5, "torsoScaleY": 0.96, "torsoY": 5, "pose": "folded", "glassesOnDesk": false, "eyeMode": "burning", "mouthMode": "calm", "shadowOpacity": 0.95, "writeSpeed": 0, "writeAmp": 0, "auraType": "flames", "sparkCount": 28, "deskGlowOpacity": 1}, {"headY": -86, "headTilt": -4.5, "torsoScaleY": 1.02, "torsoY": -2, "pose": "writing", "glassesOnDesk": true, "eyeMode": "shocked", "mouthMode": "shocked", "shadowOpacity": 0, "writeSpeed": 1.8, "writeAmp": 1.2, "auraType": "explosion", "sparkCount": 24, "deskGlowOpacity": 1}]}, "f": {"svg": "<svg class=\"kb-svg\" viewBox=\"0 0 400 390\" role=\"presentation\" focusable=\"false\" style=\"overflow:visible\"><defs><linearGradient id=\"pcf_skinBase\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FBE0CE\" /><stop offset=\"100%\" stop-color=\"#EDC1A6\" /></linearGradient><linearGradient id=\"pcf_skinShade\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCA88C\" /><stop offset=\"100%\" stop-color=\"#C68E72\" /></linearGradient><linearGradient id=\"pcf_intenseFaceShadow\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#362124\" stop-opacity=\"0.9\" /><stop offset=\"68%\" stop-color=\"#563738\" stop-opacity=\"0.64\" /><stop offset=\"100%\" stop-color=\"#563738\" stop-opacity=\"0\" /></linearGradient><linearGradient id=\"pcf_shirtWhite\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#F9FAFC\" /><stop offset=\"65%\" stop-color=\"#E7EAF1\" /><stop offset=\"100%\" stop-color=\"#CFD5E2\" /></linearGradient><linearGradient id=\"pcf_shirtShadow\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#C7CDD9\" /><stop offset=\"100%\" stop-color=\"#AEB6C6\" /></linearGradient><linearGradient id=\"pcf_hairChestnut\" x1=\"20%\" y1=\"0%\" x2=\"80%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#462C22\" /><stop offset=\"55%\" stop-color=\"#2D1B15\" /><stop offset=\"100%\" stop-color=\"#1C100C\" /></linearGradient><linearGradient id=\"pcf_hairRim\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#C97C4B\" /><stop offset=\"100%\" stop-color=\"#70432D\" /></linearGradient><radialGradient id=\"pcf_deskAmbient\" cx=\"50%\" cy=\"55%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#FDBA74\" stop-opacity=\"0.24\" /><stop offset=\"65%\" stop-color=\"#F97316\" stop-opacity=\"0.07\" /><stop offset=\"100%\" stop-color=\"#000000\" stop-opacity=\"0\" /></radialGradient><filter id=\"pcf_eyeGlow\" x=\"-60%\" y=\"-60%\" width=\"220%\" height=\"220%\"><feGaussianBlur stdDeviation=\"2.6\" result=\"blur\" /><feMerge><feMergeNode in=\"blur\" /><feMergeNode in=\"SourceGraphic\" /></feMerge></filter></defs><ellipse id=\"pcf_desk-glow\" cx=\"200\" cy=\"312\" rx=\"145\" ry=\"42\" fill=\"url(#pcf_deskAmbient)\" /><g id=\"pcf_desk-papers\" transform=\"translate(200, 326)\"><g transform=\"translate(-74, -4) rotate(-14)\"><rect x=\"-42\" y=\"-22\" width=\"84\" height=\"46\" rx=\"2\" fill=\"#DCE1EA\" stroke=\"#262933\" stroke-width=\"1.3\" /><line x1=\"-32\" y1=\"-12\" x2=\"26\" y2=\"-12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-32\" y1=\"-4\" x2=\"32\" y2=\"-4\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-32\" y1=\"4\" x2=\"18\" y2=\"4\" stroke=\"#F472B6\" stroke-width=\"2.5\" stroke-linecap=\"round\" opacity=\"0.72\" /><line x1=\"-32\" y1=\"12\" x2=\"28\" y2=\"12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g><g transform=\"translate(76, -2) rotate(12)\"><rect x=\"-42\" y=\"-22\" width=\"84\" height=\"46\" rx=\"2\" fill=\"#E4E8F0\" stroke=\"#262933\" stroke-width=\"1.3\" /><line x1=\"-30\" y1=\"-12\" x2=\"28\" y2=\"-12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-30\" y1=\"-4\" x2=\"20\" y2=\"-4\" stroke=\"#FACC15\" stroke-width=\"2.8\" stroke-linecap=\"round\" opacity=\"0.82\" /><line x1=\"-30\" y1=\"4\" x2=\"30\" y2=\"4\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><line x1=\"-30\" y1=\"12\" x2=\"14\" y2=\"12\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /></g></g><g id=\"pcf_hair-back-group\" transform=\"translate(200, 192)\"><path id=\"pcf_hair-back-shape\" d=\"M -38 -52 C -52 -32, -58 2, -52 34 C -48 48, -36 56, -24 54 C -10 56, 10 56, 24 54 C 36 56, 48 48, 52 34 C 58 2, 52 -32, 38 -52 Z\" fill=\"url(#pcf_hairChestnut)\" stroke=\"#160D0A\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M -46 -12 C -50 10, -46 30, -38 46 M 46 -12 C 50 10, 46 30, 38 46\" fill=\"none\" stroke=\"#190E0B\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\"0.7\" /></g><g id=\"pcf_character-body\" transform=\"translate(200, 276)\"><g id=\"pcf_torso-group\"><ellipse cx=\"0\" cy=\"24\" rx=\"54\" ry=\"11\" fill=\"#181A22\" opacity=\"0.85\" /><path d=\"M -46 14 C -52 -16, -48 -54, -37 -70 C -28 -81, -15 -84, 0 -84 C 15 -84, 28 -81, 37 -70 C 48 -54, 52 -16, 46 14 C 32 22, -32 22, -46 14 Z\" fill=\"url(#pcf_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path id=\"pcf_shirt-rim-light\" d=\"M -45 6 C -50 -20, -46 -52, -36 -69 C -28 -80, -15 -83, 0 -83 C 15 -83, 28 -80, 36 -69 C 46 -52, 50 -20, 45 6\" fill=\"none\" stroke=\"#FB923C\" stroke-width=\"2.2\" stroke-linecap=\"round\" opacity=\"0.15\" /><path d=\"M 33 -72 C 50 -64, 62 -40, 64 -19 C 53 -13, 42 -15, 35 -21 Z\" fill=\"url(#pcf_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path d=\"M 37 -22 C 44 -17, 53 -16, 62 -20 C 59 -14, 47 -11, 37 -17 Z\" fill=\"#8D95A5\" /><path d=\"M -33 -72 C -50 -64, -62 -40, -64 -19 C -53 -13, -42 -15, -35 -21 Z\" fill=\"url(#pcf_shirtWhite)\" stroke=\"#221D1E\" stroke-width=\"1.8\" stroke-linejoin=\"round\" /><path d=\"M -37 -22 C -44 -17, -53 -16, -62 -20 C -59 -14, -47 -11, -37 -17 Z\" fill=\"#8D95A5\" /><path d=\"M -33 -50 C -22 -34, -15 -14, -19 14 L -42 12 C -46 -10, -42 -34, -33 -50 Z\" fill=\"url(#pcf_shirtShadow)\" opacity=\"0.62\" /><path d=\"M 31 -48 C 22 -30, 20 -10, 24 14 L 43 12 C 46 -10, 40 -32, 31 -48 Z\" fill=\"url(#pcf_shirtShadow)\" opacity=\"0.52\" /><path d=\"M -16 -44 Q -7 -22 -10 4 M 13 -40 Q 9 -18 14 6 M -5 -55 Q 2 -46 9 -55\" fill=\"none\" stroke=\"#9AA3B5\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><path d=\"M -22 -81 C -13 -65, 13 -65, 22 -81 C 14 -85, -14 -85, -22 -81 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M -12 -74 Q -5 -71 -2 -72 M 12 -74 Q 5 -71 2 -72\" fill=\"none\" stroke=\"#C89378\" stroke-width=\"1.2\" stroke-linecap=\"round\" /></g><g id=\"pcf_head-pivot\" transform=\"translate(0, -84)\"><path d=\"M -10.5 -16 L -11.5 6 C -6 11, 6 11, 11.5 6 L 10.5 -16 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" /><path d=\"M -10 -12 C -5 -5, 5 -5, 10 -12 L 10 -16 L -10 -16 Z\" fill=\"url(#pcf_skinShade)\" /><g transform=\"translate(-30, -35)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5\" ry=\"8\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g><g transform=\"translate(30, -35)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5\" ry=\"8\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g><path d=\"M -30 -54 C -31 -34, -27 -20, -14 -10.5 C -6 -5, 6 -5, 14 -10.5 C 27 -20, 31 -34, 30 -54 C 28 -73, -28 -73, -30 -54 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.8\" /><path d=\"M -27 -28 C -22 -18, -10 -9, 0 -7 C -9 -11, -19 -19, -27 -28 Z\" fill=\"url(#pcf_skinShade)\" opacity=\"0.55\" /><path id=\"pcf_intense-shadow-overlay\" d=\"M -30 -54 C -31 -40, -28 -32, -22 -28 C -9 -24, 9 -24, 22 -28 C 28 -32, 31 -40, 30 -54 C 28 -73, -28 -73, -30 -54 Z\" fill=\"url(#pcf_intenseFaceShadow)\" opacity=\"0\" /><ellipse cx=\"-17\" cy=\"-25\" rx=\"6\" ry=\"3\" fill=\"#F472B6\" opacity=\"0.28\" /><ellipse cx=\"17\" cy=\"-25\" rx=\"6\" ry=\"3\" fill=\"#F472B6\" opacity=\"0.28\" /><path d=\"M -19 -25.5 L -17.5 -23.5 M -15.5 -25.5 L -14 -23.5 M 14 -25.5 L 15.5 -23.5 M 17.5 -25.5 L 19 -23.5\" stroke=\"#E11D48\" stroke-width=\"1.1\" stroke-linecap=\"round\" opacity=\"0.25\" /><path d=\"M -0.8 -32 L -2 -26 L 0.8 -25.2\" fill=\"none\" stroke=\"#9C6850\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g id=\"pcf_brows-group\"><path id=\"pcf_brow-l\" d=\"M -20 -43.5 Q -13.5 -46 -7.5 -43.5\" fill=\"none\" stroke=\"#2D1B15\" stroke-width=\"1.7\" stroke-linecap=\"round\" /><path id=\"pcf_brow-r\" d=\"M 7.5 -43.5 Q 13.5 -46 20 -43.5\" fill=\"none\" stroke=\"#2D1B15\" stroke-width=\"1.7\" stroke-linecap=\"round\" /></g><g id=\"pcf_eyes-normal\"><g id=\"pcf_eye-l-norm\" transform=\"translate(-13.5, -34.5)\"><path d=\"M -6.5 -1 Q -1 -5 6 -1.5\" fill=\"none\" stroke=\"#1E1412\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><path d=\"M -6.2 -1.2 L -8.2 -2.6\" stroke=\"#1E1412\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1\" rx=\"3.7\" ry=\"4.2\" fill=\"#3B231A\" /><ellipse cx=\"0\" cy=\"2.1\" rx=\"2.4\" ry=\"2.2\" fill=\"#7C4A32\" /><circle cx=\"-1.3\" cy=\"-0.8\" r=\"1.4\" fill=\"#FFFFFF\" /><circle cx=\"1.3\" cy=\"2.2\" r=\"0.7\" fill=\"#FFFFFF\" opacity=\"0.85\" /></g><g id=\"pcf_eye-r-norm\" transform=\"translate(13.5, -34.5)\"><path d=\"M -6 -1.5 Q 1 -5 6.5 -1\" fill=\"none\" stroke=\"#1E1412\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><path d=\"M 6.2 -1.2 L 8.2 -2.6\" stroke=\"#1E1412\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1\" rx=\"3.7\" ry=\"4.2\" fill=\"#3B231A\" /><ellipse cx=\"0\" cy=\"2.1\" rx=\"2.4\" ry=\"2.2\" fill=\"#7C4A32\" /><circle cx=\"-1.3\" cy=\"-0.8\" r=\"1.4\" fill=\"#FFFFFF\" /><circle cx=\"1.3\" cy=\"2.2\" r=\"0.7\" fill=\"#FFFFFF\" opacity=\"0.85\" /></g></g><g id=\"pcf_eyes-burning\" opacity=\"0\" filter=\"url(#pcf_eyeGlow)\"><g transform=\"translate(-13.5, -34.5)\"><path d=\"M -6.5 -2.2 L 6 0.5\" stroke=\"#1A1110\" stroke-width=\"2.3\" stroke-linecap=\"round\" /><path d=\"M -6.2 -2.2 L -8.2 -3.5\" stroke=\"#1A1110\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1.2\" rx=\"3.7\" ry=\"3.4\" fill=\"#FBBF24\" /><circle cx=\"0\" cy=\"1.2\" r=\"1.6\" fill=\"#FEF9C3\" /></g><g transform=\"translate(13.5, -34.5)\"><path d=\"M -6 0.5 L 6.5 -2.2\" stroke=\"#1A1110\" stroke-width=\"2.3\" stroke-linecap=\"round\" /><path d=\"M 6.2 -2.2 L 8.2 -3.5\" stroke=\"#1A1110\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"1.2\" rx=\"3.7\" ry=\"3.4\" fill=\"#FBBF24\" /><circle cx=\"0\" cy=\"1.2\" r=\"1.6\" fill=\"#FEF9C3\" /></g></g><g id=\"pcf_eyes-shocked\" opacity=\"0\"><g transform=\"translate(-13.5, -35.5)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.4\" ry=\"5.8\" fill=\"#FFFFFF\" stroke=\"#221D1E\" stroke-width=\"1.5\" /><path d=\"M -5.4 -1 L -7.6 -2.6\" stroke=\"#221D1E\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><circle cx=\"0.4\" cy=\"-1.5\" r=\"2.8\" fill=\"#3B231A\" /><circle cx=\"-0.8\" cy=\"-2.7\" r=\"1.2\" fill=\"#FFFFFF\" /><circle cx=\"1.2\" cy=\"-0.4\" r=\"0.65\" fill=\"#FFFFFF\" /></g><g transform=\"translate(13.5, -35.5)\"><ellipse cx=\"0\" cy=\"0\" rx=\"5.4\" ry=\"5.8\" fill=\"#FFFFFF\" stroke=\"#221D1E\" stroke-width=\"1.5\" /><path d=\"M 5.4 -1 L 7.6 -2.6\" stroke=\"#221D1E\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><circle cx=\"0.4\" cy=\"-1.5\" r=\"2.8\" fill=\"#3B231A\" /><circle cx=\"-0.8\" cy=\"-2.7\" r=\"1.2\" fill=\"#FFFFFF\" /><circle cx=\"1.2\" cy=\"-0.4\" r=\"0.65\" fill=\"#FFFFFF\" /></g></g><g id=\"pcf_mouth-group\" transform=\"translate(0, -16.5)\"><path id=\"pcf_mouth-calm\" d=\"M -4 0 Q 0 2 4 0\" fill=\"none\" stroke=\"#9C5A4C\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><ellipse id=\"pcf_mouth-shocked\" cx=\"0\" cy=\"1\" rx=\"3.2\" ry=\"4\" fill=\"#DF8378\" stroke=\"#8A473E\" stroke-width=\"1.3\" opacity=\"0\" /></g><g id=\"pcf_worn-glasses\" transform=\"translate(0, -34.5)\"><circle cx=\"-13.5\" cy=\"0\" r=\"10.2\" fill=\"rgba(255, 255, 255, 0.08)\" stroke=\"#231F20\" stroke-width=\"1.6\" /><circle cx=\"13.5\" cy=\"0\" r=\"10.2\" fill=\"rgba(255, 255, 255, 0.08)\" stroke=\"#231F20\" stroke-width=\"1.6\" /><path d=\"M -3.3 -0.5 Q 0 -2.5 3.3 -0.5\" fill=\"none\" stroke=\"#231F20\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"-23.7\" y1=\"-1\" x2=\"-29.5\" y2=\"-3.5\" stroke=\"#231F20\" stroke-width=\"1.4\" /><line x1=\"23.7\" y1=\"-1\" x2=\"29.5\" y2=\"-3.5\" stroke=\"#231F20\" stroke-width=\"1.4\" /><path d=\"M -18.5 -4 L -14.5 -7\" stroke=\"#FFFFFF\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.45\" /><path d=\"M 8.5 -4 L 12.5 -7\" stroke=\"#FFFFFF\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.45\" /></g><g id=\"pcf_hair-front\" transform=\"translate(0, -56)\"><path d=\"M -35 20 C -40 4, -39 -18, -24 -27 C -14 -33, -3 -34, 6 -32 C 18 -34, 30 -26, 36 -11 C 41 3, 38 16, 33 22 C 30 12, 26 4, 21 -1 C 20 8, 16 15, 11 19 C 10 9, 6 2, 1 -3 C -1 7, -5 14, -10 18 C -11 8, -14 2, -19 -2 C -22 7, -26 14, -35 20 Z\" fill=\"url(#pcf_hairChestnut)\" stroke=\"#160D0A\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><g id=\"pcf_side-locks\"><path d=\"M -33 10 C -41 28, -42 54, -33 74 C -29 82, -22 86, -18 82 C -24 72, -26 52, -25 32 C -25 22, -27 14, -33 10 Z\" fill=\"url(#pcf_hairChestnut)\" stroke=\"#160D0A\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /><path d=\"M 33 10 C 41 28, 42 54, 33 74 C 29 82, 22 86, 18 82 C 24 72, 26 52, 25 32 C 25 22, 27 14, 33 10 Z\" fill=\"url(#pcf_hairChestnut)\" stroke=\"#160D0A\" stroke-width=\"1.6\" stroke-linejoin=\"round\" /></g><g id=\"pcf_ahoge-strand\" transform=\"translate(-2, -31)\"><path d=\"M 0 2 C -4 -10, 8 -18, 15 -11 C 9 -11, 4 -5, 4 2 Z\" fill=\"url(#pcf_hairChestnut)\" stroke=\"#160D0A\" stroke-width=\"1.4\" stroke-linejoin=\"round\" /></g><path d=\"M -22 -18 C -14 -24, -5 -24, 2 -19 M 9 -20 C 16 -24, 24 -20, 28 -12 M -18 -5 C -15 0, -13 4, -11 7 M 11 -5 C 14 0, 16 5, 16 8\" fill=\"none\" stroke=\"url(#pcf_hairRim)\" stroke-width=\"2.1\" stroke-linecap=\"round\" opacity=\"0.88\" /></g></g><g id=\"pcf_open-textbook\" transform=\"translate(0, 48)\"><path d=\"M -68 12 L -4 18 L 68 12 L 64 17 L -4 23 L -64 17 Z\" fill=\"#334155\" stroke=\"#1E293B\" stroke-width=\"1.3\" /><path d=\"M -64 12 C -46 4, -22 5, -2 13 L -2 -18 C -22 -25, -45 -24, -60 -16 Z\" fill=\"#F8FAFC\" stroke=\"#262933\" stroke-width=\"1.5\" stroke-linejoin=\"round\" /><path d=\"M 64 12 C 46 4, 22 5, -2 13 L -2 -18 C 22 -25, 45 -24, 60 -16 Z\" fill=\"#F1F5F9\" stroke=\"#262933\" stroke-width=\"1.5\" stroke-linejoin=\"round\" /><g opacity=\"0.88\"><line x1=\"-51\" y1=\"-11\" x2=\"-14\" y2=\"-13\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"-52\" y1=\"-4\" x2=\"-16\" y2=\"-6\" stroke=\"#FACC15\" stroke-width=\"3.6\" stroke-linecap=\"round\" /><line x1=\"-50\" y1=\"3\" x2=\"-22\" y2=\"1\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"-48\" y1=\"8\" x2=\"-18\" y2=\"6\" stroke=\"#F472B6\" stroke-width=\"3.2\" stroke-linecap=\"round\" /></g><g opacity=\"0.88\"><line x1=\"12\" y1=\"-13\" x2=\"50\" y2=\"-11\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"14\" y1=\"-6\" x2=\"48\" y2=\"-4\" stroke=\"#4ADE80\" stroke-width=\"3.6\" stroke-linecap=\"round\" /><line x1=\"12\" y1=\"1\" x2=\"42\" y2=\"3\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" /><line x1=\"16\" y1=\"6\" x2=\"51\" y2=\"8\" stroke=\"#FACC15\" stroke-width=\"3.2\" stroke-linecap=\"round\" /></g><g id=\"pcf_desk-glasses\" transform=\"translate(-32, -2) rotate(-14)\" opacity=\"0\"><circle cx=\"-11\" cy=\"0\" r=\"8.5\" fill=\"rgba(255,255,255,0.25)\" stroke=\"#1E1B18\" stroke-width=\"1.6\" /><circle cx=\"11\" cy=\"0\" r=\"8.5\" fill=\"rgba(255,255,255,0.25)\" stroke=\"#1E1B18\" stroke-width=\"1.6\" /><path d=\"M -2.5 0 Q 0 -2 2.5 0\" fill=\"none\" stroke=\"#1E1B18\" stroke-width=\"1.5\" /><path d=\"M -19 -2 L -26 -11\" stroke=\"#1E1B18\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><path d=\"M 19 -2 L 24 -12\" stroke=\"#1E1B18\" stroke-width=\"1.4\" stroke-linecap=\"round\" /></g></g><g id=\"pcf_arms-writing-pose\"><g id=\"pcf_left-arm-desk\"><path d=\"M 47 -20 C 55 -3, 51 18, 38 28 C 29 34, 20 36, 15 34 C 12 31, 14 24, 20 22 C 29 19, 36 8, 36 -20 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 25 20 L 30 27\" stroke=\"#EA580C\" stroke-width=\"3.2\" stroke-linecap=\"round\" /></g><g id=\"pcf_right-arm-writing\"><path d=\"M -47 -20 C -55 -3, -50 18, -35 28 C -24 34, -13 36, -8 33 C -4 30, -6 23, -13 21 C -24 18, -35 8, -36 -20 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><g id=\"pcf_writing-hand-group\" transform=\"translate(-10, 28)\"><line x1=\"-12\" y1=\"-18\" x2=\"6\" y2=\"12\" stroke=\"#18181B\" stroke-width=\"2.8\" stroke-linecap=\"round\" /><polygon points=\"5,10 8,15 3,12\" fill=\"#94A3B8\" /><ellipse cx=\"-2\" cy=\"-1\" rx=\"6.5\" ry=\"4.6\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g></g></g><g id=\"pcf_arms-chin-pose\" opacity=\"0\"><path d=\"M 47 -20 C 57 -3, 59 18, 48 24 C 39 28, 31 10, 24 -24 C 22 -32, 29 -36, 34 -28 C 40 -16, 42 2, 44 8 C 45 -2, 42 -14, 38 -20 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 22 -26 C 19 -35, 25 -43, 31 -41 C 36 -39, 35 -30, 31 -23 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.6\" /><path d=\"M -47 -20 C -53 -2, -48 20, -31 28 C -20 33, -11 34, -7 31 C -4 28, -6 22, -13 20 C -24 17, -35 6, -36 -20 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><g id=\"pcf_writing-hand-chin\" transform=\"translate(-9, 27)\"><line x1=\"-10\" y1=\"-19\" x2=\"5\" y2=\"11\" stroke=\"#18181B\" stroke-width=\"2.8\" stroke-linecap=\"round\" /><ellipse cx=\"-2\" cy=\"-2\" rx=\"6\" ry=\"4.4\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.5\" /></g></g><g id=\"pcf_arms-folded-pose\" opacity=\"0\"><path d=\"M -47 -20 C -53 -3, -46 18, -25 22 L 24 22 C 31 22, 33 12, 24 10 L -24 10 C -33 8, -36 -6, -36 -20 Z\" fill=\"url(#pcf_skinShade)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /><path d=\"M 47 -20 C 53 -3, 46 20, 24 24 L -29 24 C -36 24, -36 13, -27 12 L 22 12 C 33 10, 36 -6, 36 -20 Z\" fill=\"url(#pcf_skinBase)\" stroke=\"#221D1E\" stroke-width=\"1.7\" stroke-linejoin=\"round\" /></g></g></svg>", "st": [{"headY": -84, "headTilt": -2, "torsoScaleY": 1, "torsoY": 0, "pose": "writing", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0, "rimOpacity": 0.12, "hairLift": 0, "writeSpeed": 6.4, "writeAmp": 3.1, "auraType": "none", "sparkCount": 0, "deskGlowOpacity": 0.45}, {"headY": -81, "headTilt": -8.5, "torsoScaleY": 0.99, "torsoY": 2, "pose": "chin", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0, "rimOpacity": 0.35, "hairLift": 1.5, "writeSpeed": 5.5, "writeAmp": 2.7, "auraType": "sparks_gentle", "sparkCount": 11, "deskGlowOpacity": 0.65}, {"headY": -78, "headTilt": 3.5, "torsoScaleY": 0.97, "torsoY": 4, "pose": "writing", "glassesOnDesk": false, "eyeMode": "normal", "mouthMode": "calm", "shadowOpacity": 0.14, "rimOpacity": 0.72, "hairLift": 3.5, "writeSpeed": 11.5, "writeAmp": 4.4, "auraType": "sparks_intense", "sparkCount": 22, "deskGlowOpacity": 0.85}, {"headY": -77, "headTilt": 1.5, "torsoScaleY": 0.96, "torsoY": 5, "pose": "folded", "glassesOnDesk": false, "eyeMode": "burning", "mouthMode": "calm", "shadowOpacity": 0.95, "rimOpacity": 0.95, "hairLift": 7.5, "writeSpeed": 0, "writeAmp": 0, "auraType": "flames", "sparkCount": 28, "deskGlowOpacity": 1}, {"headY": -86, "headTilt": -4.5, "torsoScaleY": 1.02, "torsoY": -2, "pose": "writing", "glassesOnDesk": true, "eyeMode": "shocked", "mouthMode": "shocked", "shadowOpacity": 0, "rimOpacity": 0.85, "hairLift": 6, "writeSpeed": 1.8, "writeAmp": 1.2, "auraType": "explosion", "sparkCount": 24, "deskGlowOpacity": 1}]}};
+var REDUKSI=function(){return window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;};
+function lerp(a,b,t){return a+(b-a)*t;}
+function Mesin(kind,host){
+ var D=DATA[kind],ST=D.st,P='pc'+kind+'_',F=kind==='f';
+ host.innerHTML='<canvas class="kb-cv"></canvas>'+D.svg;
+ var cv=host.querySelector('canvas'),ctx=cv.getContext('2d');
+ function E(i){return host.querySelector('#'+P+i);}
+ var el={torso:E('torso-group'),rim:E('shirt-rim-light'),head:E('head-pivot'),hairB:E(F?'hair-back-group':'hair-back'),side:E('side-locks'),aho:E('ahoge-strand'),shadow:E('intense-shadow-overlay'),glow:E('desk-glow'),eN:E('eyes-normal'),eL:E('eye-l-norm'),eR:E('eye-r-norm'),eB:E('eyes-burning'),eS:E('eyes-shocked'),mC:E('mouth-calm'),mS:E('mouth-shocked'),gW:E('worn-glasses'),gD:E('desk-glasses'),aW:E('arms-writing-pose'),aC:E('arms-chin-pose'),aF:E('arms-folded-pose'),hW:E('writing-hand-group'),hC:E('writing-hand-chin')};
+ function op(e,v){if(e)e.setAttribute('opacity',v);}
+ function tr(e,v){if(e)e.setAttribute('transform',v);}
+ var sparks=[],MAX_SPARKS=40;
+ function createSpark(randomY = false) {
+        return {
+          x: 200 + (Math.random() - 0.5) * 150,
+          y: randomY ? 70 + Math.random() * 210 : 230 + Math.random() * 55,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -(24 + Math.random() * 42),
+          size: 2.2 + Math.random() * 3.8,
+          angle: (Math.random() - 0.5) * 0.6,
+          wobblePhase: Math.random() * Math.PI * 2,
+          life: Math.random(),
+          maxLife: 1.2 + Math.random() * 1.4,
+          hue: Math.random() > 0.35 ? '#F59E0B' : '#F97316'
+        };
+      }
+      
+function drawAnimeFlameAura(ctx, w, h, time, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const sx = w / 400;
+        const sy = h / 390;
+        ctx.scale(sx, sy);
+        const cx = 200;
+        const baseY = 292;
+        const layers = [
+          { width: 112, height: 225, color: '#EA580C', speed: 5.2, phase: 0 },
+          { width: 92, height: 195, color: '#F97316', speed: 6.4, phase: 1.3 },
+          { width: 70, height: 160, color: '#FACC15', speed: 7.5, phase: 2.6 }
+        ];
+        layers.forEach((layer) => {
+          const swayTop = Math.sin(time * layer.speed + layer.phase) * 11;
+          const swayMidL = Math.cos(time * (layer.speed * 0.9) + layer.phase) * 8;
+          const swayMidR = Math.sin(time * (layer.speed * 1.1) + layer.phase) * 8;
+          const tipHeight = baseY - layer.height + Math.cos(time * 8 + layer.phase) * 7;
+          ctx.beginPath();
+          ctx.moveTo(cx - layer.width * 0.72, baseY);
+          ctx.quadraticCurveTo(
+            cx - layer.width * 1.05 + swayMidL,
+            baseY - layer.height * 0.35,
+            cx - layer.width * 0.78 + swayMidL * 0.8,
+            baseY - layer.height * 0.58
+          );
+          ctx.quadraticCurveTo(
+            cx - layer.width * 0.62,
+            baseY - layer.height * 0.48,
+            cx - layer.width * 0.55 + swayTop * 0.5,
+            baseY - layer.height * 0.75
+          );
+          ctx.quadraticCurveTo(
+            cx - layer.width * 0.25,
+            tipHeight + 16,
+            cx + swayTop,
+            tipHeight
+          );
+          ctx.quadraticCurveTo(
+            cx + layer.width * 0.25,
+            tipHeight + 16,
+            cx + layer.width * 0.55 + swayTop * 0.5,
+            baseY - layer.height * 0.75
+          );
+          ctx.quadraticCurveTo(
+            cx + layer.width * 0.62,
+            baseY - layer.height * 0.48,
+            cx + layer.width * 0.78 + swayMidR * 0.8,
+            baseY - layer.height * 0.58
+          );
+          ctx.quadraticCurveTo(
+            cx + layer.width * 1.05 + swayMidR,
+            baseY - layer.height * 0.35,
+            cx + layer.width * 0.72,
+            baseY
+          );
+          ctx.closePath();
+          ctx.fillStyle = layer.color;
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawExplosionCloudAura(ctx, w, h, time, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const sx = w / 400;
+        const sy = h / 390;
+        ctx.scale(sx, sy);
+        const cx = 200;
+        const cy = 136;
+        const pulse = 1 + Math.sin(time * 4.2) * 0.032;
+        ctx.translate(cx, cy);
+        ctx.scale(pulse, pulse);
+        function traceCloud(scaleX, scaleY, offsetY) {
+          ctx.beginPath();
+          ctx.arc(-56 * scaleX, (8 + offsetY) * scaleY, 34 * scaleX, 0, Math.PI * 2);
+          ctx.arc(-32 * scaleX, (-24 + offsetY) * scaleY, 42 * scaleX, 0, Math.PI * 2);
+          ctx.arc(10 * scaleX, (-32 + offsetY) * scaleY, 46 * scaleX, 0, Math.PI * 2);
+          ctx.arc(52 * scaleX, (-16 + offsetY) * scaleY, 38 * scaleX, 0, Math.PI * 2);
+          ctx.arc(62 * scaleX, (14 + offsetY) * scaleY, 32 * scaleX, 0, Math.PI * 2);
+          ctx.arc(0, (14 + offsetY) * scaleY, 52 * scaleX, 0, Math.PI * 2);
+        }
+        traceCloud(1.16, 1.12, -2);
+        ctx.fillStyle = '#EA580C';
+        ctx.fill();
+        traceCloud(1.02, 0.98, 4);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fill();
+        traceCloud(0.86, 0.82, 12);
+        ctx.fillStyle = '#FDE047';
+        ctx.fill();
+        traceCloud(0.68, 0.64, 22);
+        ctx.fillStyle = '#FEF9C3';
+        ctx.fill();
+        const debris = [
+          { x: -94, y: -24, r: 6 },
+          { x: 96, y: -32, r: 7 },
+          { x: -78, y: -56, r: 4.5 },
+          { x: 76, y: -58, r: 5 }
+        ];
+        debris.forEach((d, idx) => {
+          const floatY = Math.sin(time * 5 + idx) * 4;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y + floatY, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#F97316';
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawFloatingSparks(ctx, w, h, dt, time, targetCount, speedMult, alpha) {
+        if (alpha <= 0.01 && targetCount === 0) return;
+        const sx = w / 400;
+        const sy = h / 390;
+        ctx.save();
+        ctx.scale(sx, sy);
+        for (let i = 0; i < MAX_SPARKS; i++) {
+          const s = sparks[i];
+          s.life += dt * speedMult;
+          s.y += s.vy * dt * speedMult;
+          s.x += (s.vx + Math.sin(time * 3 + s.wobblePhase) * 14) * dt;
+          if (s.life >= s.maxLife || s.y < 35) {
+            Object.assign(s, createSpark(false));
+          }
+          if (i >= targetCount) continue;
+          const lifeRatio = s.life / s.maxLife;
+          const fade = Math.sin(lifeRatio * Math.PI) * alpha;
+          if (fade <= 0.02) continue;
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle + Math.sin(time * 4 + s.wobblePhase) * 0.25);
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.size * 1.7);
+          ctx.quadraticCurveTo(s.size, 0, 0, s.size * 1.4);
+          ctx.quadraticCurveTo(-s.size, 0, 0, -s.size * 1.7);
+          ctx.fillStyle = s.hue;
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      
+ for(var i=0;i<MAX_SPARKS;i++)sparks.push(createSpark(true));
+ var idx=-1,run=false,vis=false,raf=0,last=0,T=0,diam=0,blinkT=2.4,blink=false,blinkP=0,A=null;
+ function nilai(s){return {headY:s.headY,headTilt:s.headTilt,torsoScaleY:s.torsoScaleY,torsoY:s.torsoY,shadowOpacity:s.shadowOpacity,rimOpacity:s.rimOpacity||0,hairLift:s.hairLift||0,flameAlpha:s.auraType==='flames'?1:0,explosionAlpha:s.auraType==='explosion'?1:0,sparkAlpha:s.sparkCount>0?1:0};}
+ function setStage(i){
+  idx=i;var s=ST[i];
+  op(el.gW,s.glassesOnDesk?'0':'1');op(el.gD,s.glassesOnDesk?'1':'0');
+  op(el.eN,s.eyeMode==='normal'?'1':'0');op(el.eB,s.eyeMode==='burning'?'1':'0');op(el.eS,s.eyeMode==='shocked'?'1':'0');
+  op(el.mC,s.mouthMode==='calm'?'1':'0');op(el.mS,s.mouthMode==='shocked'?'1':'0');
+  op(el.aW,s.pose==='writing'?'1':'0');op(el.aC,s.pose==='chin'?'1':'0');op(el.aF,s.pose==='folded'?'1':'0');
+  op(el.glow,s.deskGlowOpacity.toFixed(2));
+  if(!A)A=nilai(s);
+ }
+ function ukuran(){
+  var w=host.offsetWidth,h=host.offsetHeight,d=Math.min(window.devicePixelRatio||1,2);
+  if(!w||!h)return null;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+  ctx.setTransform(d,0,0,d,0,0);return [w,h];
+ }
+ function frame(rdt,dt){
+  var s=ST[idx],sm=1-Math.exp(-7.5*rdt);T+=dt;var t=T;
+  A.headY=lerp(A.headY,s.headY,sm);A.headTilt=lerp(A.headTilt,s.headTilt,sm);A.torsoScaleY=lerp(A.torsoScaleY,s.torsoScaleY,sm);A.torsoY=lerp(A.torsoY,s.torsoY,sm);A.shadowOpacity=lerp(A.shadowOpacity,s.shadowOpacity,sm);A.rimOpacity=lerp(A.rimOpacity,s.rimOpacity||0,sm);A.hairLift=lerp(A.hairLift,s.hairLift||0,sm);
+  A.flameAlpha=lerp(A.flameAlpha,s.auraType==='flames'?1:0,sm);A.explosionAlpha=lerp(A.explosionAlpha,s.auraType==='explosion'?1:0,sm);A.sparkAlpha=lerp(A.sparkAlpha,s.sparkCount>0?1:0,sm);
+  var br=Math.sin(t*2.2),sx=1+br*(F?.011:.012),sy=A.torsoScaleY+br*(F?.013:.014),ty=A.torsoY-br*1.1;
+  tr(el.torso,'translate(0,'+ty.toFixed(2)+') scale('+sx.toFixed(4)+','+sy.toFixed(4)+')');
+  if(el.rim)op(el.rim,A.rimOpacity.toFixed(2));
+  var hb=Math.sin(t*2.2-.5)*1.3,mt=Math.sin(t*1.4)*1.1,hy=A.headY+hb,hr=A.headTilt+mt;
+  tr(el.head,'translate(0,'+hy.toFixed(2)+') rotate('+hr.toFixed(2)+')');
+  if(F){
+   var bs=Math.sin(t*2.5)*(1.4+A.hairLift*.25),sp=1+A.hairLift*.008;
+   tr(el.hairB,'translate(200,'+(192+hb*.7).toFixed(2)+') rotate('+(hr*.45+bs).toFixed(2)+') scale('+sp.toFixed(3)+',1)');
+   tr(el.side,'rotate('+(Math.sin(t*3.1)*(.9+A.hairLift*.22)).toFixed(2)+')');
+   tr(el.aho,'translate(-2,-31) rotate('+(Math.sin(t*4.4)*(3+A.hairLift*1.2)-A.hairLift*1.5).toFixed(2)+')');
+  }else tr(el.hairB,'rotate('+(Math.sin(t*2.6)*1.2).toFixed(2)+')');
+  op(el.shadow,A.shadowOpacity.toFixed(2));
+  if(!blink){blinkT-=dt;if(blinkT<=0){blink=true;blinkP=0;}}else{blinkP+=dt*7.8;if(blinkP>=1){blink=false;blinkT=2.5+Math.random()*2.6;}}
+  var bk=blink?Math.max(.08,1-Math.sin(blinkP*Math.PI)):1,ex=F?13.5:14,ey=F?-34.5:-35;
+  tr(el.eL,'translate('+(-ex)+','+ey+') scale(1,'+bk.toFixed(3)+')');tr(el.eR,'translate('+ex+','+ey+') scale(1,'+bk.toFixed(3)+')');
+  if(s.writeSpeed>0){
+   var kx=Math.sin(t*s.writeSpeed)*s.writeAmp,ky=Math.cos(t*s.writeSpeed*2.1)*(s.writeAmp*.45),wr=Math.sin(t*s.writeSpeed)*4.5;
+   tr(el.hW,'translate('+(-10+kx).toFixed(2)+','+(28+ky).toFixed(2)+') rotate('+wr.toFixed(2)+')');
+   tr(el.hC,'translate('+(-9+kx*.85).toFixed(2)+','+(27+ky*.85).toFixed(2)+') rotate('+wr.toFixed(2)+')');
+  }
+  var z=ukuran();if(!z)return;ctx.clearRect(0,0,z[0],z[1]);
+  drawExplosionCloudAura(ctx,z[0],z[1],t,A.explosionAlpha);
+  drawAnimeFlameAura(ctx,z[0],z[1],t,A.flameAlpha);
+  drawFloatingSparks(ctx,z[0],z[1],dt,t,s.sparkCount,idx>=2?1.45:.9,A.sparkAlpha);
+ }
+ function loop(now){
+  raf=0;if(!vis)return;
+  var rdt=Math.min((now-last)/1000,.05);last=now;
+  frame(rdt,run?rdt:0);
+  if(run)diam=0;else diam++;
+  if(run||diam<50)raf=requestAnimationFrame(loop);
+ }
+ function mulai(){if(raf||REDUKSI())return;last=performance.now();diam=0;raf=requestAnimationFrame(loop);}
+ this.sinkron=function(i,r,v){
+  if(i!==idx){if(idx<0)A=null;setStage(i);diam=0;}
+  run=r;vis=v;
+  if(!v){if(raf){cancelAnimationFrame(raf);raf=0;}return;}
+  if(REDUKSI()){A=nilai(ST[idx]);frame(1,0);return;}
+  mulai();
+ };
+ this.mati=function(){vis=false;if(raf)cancelAnimationFrame(raf);raf=0;host.innerHTML='';};
+ this.stage=function(){return idx;};
+}
+var host=null,mesin=null,jenis=null,terakhir=[0,false,false];
+function pastikan(k){
+ if(!host)return;
+ if(mesin&&jenis===k)return;
+ if(mesin)mesin.mati();
+ jenis=k;mesin=new Mesin(k,host);
+}
+return {
+ pasang:function(h,k){host=h;pastikan(k);},
+ ganti:function(k){pastikan(k);if(mesin)mesin.sinkron.apply(mesin,terakhir);},
+ sinkron:function(i,r,v){terakhir=[i,r,v];if(mesin)mesin.sinkron(i,r,v);},
+ tahap:function(m){return m<.2?0:m<.45?1:m<.7?2:m<.9?3:4;},
+ jenis:function(){return jenis;}
+};
+})();
+
+</script>
+<script>
 /* Liquid Glass: Dynamic Island berisi jam, sapaan, timer fokus, dan ringkasan skor */
 (function(){
 var root=document.documentElement,pl=null,detak=0,buka=false,audio=null,KUNCI='to_fokus';
+var KARK='to_kar',kar='m';try{var kk=localStorage.getItem(KARK);if(kk==='f'||kk==='m')kar=kk;}catch(e){}
+
 var st={dur:1500,sisa:1500,akhir:0,selesai:false};
 try{var s=JSON.parse(localStorage.getItem(KUNCI));if(s&&s.dur>0)st={dur:+s.dur,sisa:+s.sisa||+s.dur,akhir:+s.akhir||0,selesai:!!s.selesai};}catch(e){}
 function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(st));}catch(e){}}
@@ -3884,6 +4158,9 @@ function segar(){
  if(st.baru&&!terhalang()){st.baru=false;bunyi();atur(true);if(skinNow()==='natal')setTimeout(function(){konfeti(pl,40);},350);}
  var aktif=jalan||s<st.dur,maju=1-s/st.dur,tp=maju<.2?0:maju<.5?1:maju<.8?2:3;
  if(pl.getAttribute('data-api')!==String(tp))pl.setAttribute('data-api',tp);
+ if(pl.getAttribute('data-kar')!==kar)pl.setAttribute('data-kar',kar);
+ KarBelajar.sinkron(KarBelajar.tahap(maju),jalan,!!buka&&aktif&&!st.selesai);
+ [].forEach.call(pl.querySelectorAll('.pl-kar button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-kar')===kar);});
  pl.classList.toggle('jalan',jalan);pl.classList.toggle('aktif',aktif);pl.classList.toggle('selesai',st.selesai);
  if(mus.on&&(root.classList.contains('pk-main-buka')||document.querySelector('.exam')||!adaLagu(skinNow())))henti();
  pl.classList.toggle('musik',mus.on);pl.classList.toggle('lagu',adaLagu(skinNow()));pl.classList.toggle('saya',saya(skinNow()));
@@ -3911,17 +4188,18 @@ function ukur(){
 function atur(v){
  buka=v;if(!v&&st.selesai){st.selesai=false;simpan();}
  q('.pl-kecil').setAttribute('aria-expanded',v);q('.pl-kecil').tabIndex=v?-1:0;
- if(v){statistik();hitungNaik();if(skinNow()==='natal')konfeti(q('.pl-ikon')&&pl,14);}ukur();if(!v)segar();
+ if(v){statistik();hitungNaik();if(skinNow()==='natal')konfeti(q('.pl-ikon')&&pl,14);}ukur();segar();
 }
 function pasang(){
  pl=document.createElement('section');pl.id='pulau';pl.setAttribute('aria-label','Dynamic Island');pl.setAttribute('data-lenis-prevent','');
  var cincin='<svg class="pl-cincin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" pathLength="100"/><circle class="isi" cx="18" cy="18" r="15.9" pathLength="100"/></svg>';
  var hias='<div class="pl-hias" aria-hidden="true"><div class="pl-lampu">'+new Array(11).join('<i></i>')+'</div><div class="pl-salju">'+Array.apply(null,Array(16)).map(function(_,i){return '<i style="left:'+((i*37+9)%97)+'%;--d:'+(4+(i*13)%5)+'s;--w:'+(-(i*7)%9)+'s;--u:'+(3+(i*5)%4)+'px;--g:'+((i%2?1:-1)*(6+i%5*3))+'px"></i>';}).join('')+'</div><b class="kl k1">✦</b><b class="kl k2">✦</b><b class="kl k3">✧</b></div>';
- pl.innerHTML=hias+'<button type="button" class="pl-kecil" aria-expanded="false" aria-label="Buka Dynamic Island: jam dan timer fokus"><span class="pl-ikon"></span><svg class="pl-mini" viewBox="0 0 38 28" aria-hidden="true" focusable="false"><g transform="translate(33 25)"><path class="pm-f pm-f2" d="M0 0C-4-3-5-8-2-13-1-9 1-9 1.5-11 4.5-7 4-3 0 0Z" fill="#FFA726"/></g><g transform="translate(5 25)"><path class="pm-f" d="M0 0C-4-3-5-8-2-13-1-9 1-9 1.5-11 4.5-7 4-3 0 0Z" fill="#FF8A00"/></g><rect x="2" y="24.5" width="34" height="3" rx="1.5" fill="#8a6a50"/><g class="pa-kp"><path d="M9 10 10.5 2.5 15.5 7.5Z M27 10 25.5 2.5 20.5 7.5Z" fill="#a9aeb4"/><circle cx="18" cy="14" r="9.5" fill="#a9aeb4"/><g class="pa-mt"><ellipse cx="14" cy="13.5" rx="1.2" ry="1.5" fill="#23262a"/><ellipse cx="22" cy="13.5" rx="1.2" ry="1.5" fill="#23262a"/></g><path d="M17 17.3l1 1.1 1-1.1Z" fill="#e58aa0"/></g><path d="M12 25 13.6 21.8 27 21.8 28.6 25Z" fill="#fffdf5"/><path class="pa-garis" pathLength="100" d="M18 23.4h8" stroke="#3b5b9a" stroke-width="1.1" stroke-linecap="round" fill="none"/><g class="pm-tg"><circle cx="24.5" cy="22.4" r="2.8" fill="#b9bec3"/><g transform="rotate(-30 24.5 23)"><rect x="23.6" y="15" width="1.9" height="8" fill="#FFD23F"/><rect x="23.6" y="13.2" width="1.9" height="2" fill="#E63946"/><path d="M23.6 23h1.9l-.95 2.4Z" fill="#f2cf9b"/></g></g></svg><span class="pl-ringkas"></span><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'+cincin+'</button>'+
+ pl.innerHTML=hias+'<button type="button" class="pl-kecil" aria-expanded="false" aria-label="Buka Dynamic Island: jam dan timer fokus"><span class="pl-ikon"></span><svg class="pl-mini" viewBox="0 0 38 28" aria-hidden="true" focusable="false"><g transform="translate(33 25)"><path class="pm-f pm-f2" d="M0 0C-4-3-5-8-2-13-1-9 1-9 1.5-11 4.5-7 4-3 0 0Z" fill="#FFA726"/></g><g transform="translate(5 25)"><path class="pm-f" d="M0 0C-4-3-5-8-2-13-1-9 1-9 1.5-11 4.5-7 4-3 0 0Z" fill="#FF8A00"/></g><rect x="2" y="24.5" width="34" height="3" rx="1.5" fill="#8a6a50"/><g class="pm-c"><path d="M9.3 14C8.6 5.5 13.6 2.6 18 2.8c4.8-.2 9.6 3.2 8.8 11.4.3 3 1 5 1.6 7H8c.6-2 1.2-4 1.3-7.2Z" fill="#6b3f2a"/></g><g class="pa-kp"><ellipse cx="18" cy="13.2" rx="7" ry="7.6" fill="#F5D2BA"/><g class="pa-mt"><ellipse cx="14.6" cy="13.8" rx=".9" ry="1.2" fill="#23262a"/><ellipse cx="21.4" cy="13.8" rx=".9" ry="1.2" fill="#23262a"/></g><circle cx="14.6" cy="13.6" r="2.7" fill="none" stroke="#2a2a30" stroke-width=".9"/><circle cx="21.4" cy="13.6" r="2.7" fill="none" stroke="#2a2a30" stroke-width=".9"/><path d="M17.3 13.4h1.4" stroke="#2a2a30" stroke-width=".8"/><path class="pm-m" d="M10.8 12.4C10.2 6 14.8 4 18.4 4.2c4.2-.2 7.2 2.6 6.9 8.2-2-2.6-4.4-3.2-7.2-3.2-2.8 0-5 1-7.3 3.2Z" fill="#2a1c17"/><path class="pm-c" d="M10.6 12.6C10.4 6.6 14.6 4.4 18.4 4.6c4.2-.2 7.2 2.8 7 8-2.2-2.8-4.6-3.6-7.4-3.6-2.8 0-5.1 1.2-7.4 3.6Z" fill="#6b3f2a"/><path class="pm-c" d="M18 4.6C17 2.4 19 1.2 20.4.4" fill="none" stroke="#6b3f2a" stroke-width="1" stroke-linecap="round"/></g><path d="M10 25c0-4.4 3-5.4 8-5.4s8 1 8 5.4Z" fill="#fffdf5"/><path class="pa-garis" pathLength="100" d="M18 23.4h8" stroke="#3b5b9a" stroke-width="1.1" stroke-linecap="round" fill="none"/><g class="pm-tg"><circle cx="24.5" cy="22.6" r="2.4" fill="#F5D2BA"/><g transform="rotate(-30 24.5 23)"><rect x="23.7" y="15.5" width="1.7" height="7.5" fill="#222"/><path d="M23.7 23h1.7l-.85 2.2Z" fill="#9aa3b5"/></g></g></svg><span class="pl-ringkas"></span><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'+cincin+'</button>'+
   '<div class="pl-besar"><div class="pl-kepala"><div><b class="pl-sapa"></b><small class="pl-tgl"></small></div><button type="button" class="pl-tutup" aria-label="Tutup">✕</button></div>'+
-  '<div class="pl-belajar" aria-hidden="true"><svg class="pl-adegan" viewBox="0 0 220 130" role="presentation" focusable="false"><defs><linearGradient id="plGA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF5E00"/><stop offset=".55" stop-color="#FFA726"/><stop offset="1" stop-color="#FFE57A"/></linearGradient><linearGradient id="plGB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A00"/><stop offset=".55" stop-color="#FFC247"/><stop offset="1" stop-color="#FFF0A8"/></linearGradient><path id="plF" d="M0 0C-9-7-11-18-4-31 -3-23 1-22 3-27 10-17 9-6 0 0Z"/></defs><g class="pa3"><path class="pa-awan" fill="url(#plGB)" d="M44 78C26 68 30 46 52 44 50 24 80 16 94 30 102 12 132 12 140 30 158 20 182 34 176 52 196 58 194 78 176 82 154 92 66 92 44 78Z"/><g transform="translate(52 70) scale(1.5)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.3s"/></g><g transform="translate(176 70) scale(1.5)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.15s"/></g><g transform="translate(112 46) scale(1.45)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.4s"/></g></g><g class="pa2"><g transform="translate(72 84) scale(1.3)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.2s"/></g><g transform="translate(154 84) scale(1.3)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.35s"/></g><g transform="translate(94 60) scale(1.25)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.1s"/></g><g transform="translate(130 58) scale(1.3)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.45s"/></g><g transform="translate(112 52) scale(1.5)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.25s"/></g></g><g class="pa1"><g transform="translate(52 102) scale(0.75)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.1s"/></g><g transform="translate(172 102) scale(0.75)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.3s"/></g><g transform="translate(34 80) scale(0.6)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.2s"/></g><g transform="translate(188 84) scale(0.65)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.4s"/></g><g transform="translate(112 46) scale(0.55)"><use class="pa-fl" href="#plF" fill="url(#plGA)" style="animation-delay:-0.15s"/></g></g><g class="pa0" fill="#FFC247"><circle class="pa-b" cx="70" cy="92" r="1.6" style="animation-delay:-0.2s"/><circle class="pa-b" cx="150" cy="90" r="1.4" style="animation-delay:-1.0s"/><circle class="pa-b" cx="100" cy="60" r="1.2" style="animation-delay:-1.6s"/><circle class="pa-b" cx="130" cy="58" r="1.5" style="animation-delay:-0.6s"/><circle class="pa-b" cx="56" cy="70" r="1.3" style="animation-delay:-1.3s"/><circle class="pa-b" cx="168" cy="72" r="1.4" style="animation-delay:-0.9s"/></g><rect x="14" y="104" width="192" height="10" rx="5" fill="#6b4f3a"/><rect x="14" y="104" width="192" height="3" rx="1.5" fill="#8a6a50"/><rect x="26" y="95" width="34" height="9" rx="2" fill="#D7263D"/><rect x="29" y="86" width="30" height="9" rx="2" fill="#3A86FF"/><rect x="27" y="77" width="32" height="9" rx="2" fill="#FFD23F"/><path d="M30 99.5h26M32 90.5h22M30 81.5h24" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/><rect x="162" y="93" width="30" height="11" rx="2" fill="#2FA864"/><rect x="165" y="83" width="26" height="10" rx="2" fill="#8E6CEF"/><ellipse cx="112" cy="100" rx="27" ry="16" fill="#9aa0a6"/><g class="pa-kp"><path d="M91 58 94 36 108 50Z M133 58 130 36 116 50Z" fill="#a9aeb4"/><path d="M95 52 96.5 42 103 49Z M129 52 127.5 42 121 49Z" fill="#f2a7b6"/><circle cx="112" cy="72" r="23" fill="#a9aeb4"/><path d="M97 64l9 2M127 64l-9 2" stroke="#3b3f44" stroke-width="1.8" stroke-linecap="round"/><g class="pa-mt"><ellipse cx="103" cy="71" rx="2.4" ry="2.9" fill="#23262a"/><ellipse cx="121" cy="71" rx="2.4" ry="2.9" fill="#23262a"/></g><circle cx="95" cy="77" r="4" fill="#f2a7b6" opacity=".55"/><circle cx="129" cy="77" r="4" fill="#f2a7b6" opacity=".55"/><path d="M110 76l2 2.2 2-2.2Z" fill="#e58aa0"/><path d="M108.5 80.5q3.5 2.5 7 0" fill="none" stroke="#3b3f44" stroke-width="1.5" stroke-linecap="round"/><path class="pa-kr" d="M132 58q-3 5 0 7.5 3-2.5 0-7.5Z" fill="#7fd1ff"/></g><path d="M72 106 76 98 144 98 150 106Z" fill="#fffdf5"/><path class="pa-garis" pathLength="100" d="M102 101.5h36" stroke="#3b5b9a" stroke-width="1.3" stroke-linecap="round" fill="none"/><path class="pa-garis g2" pathLength="100" d="M86 101.5h14" stroke="#3b5b9a" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="94" cy="102" r="5" fill="#b9bec3"/><g class="pa-tg"><path d="M131 86 127 100" stroke="#a9aeb4" stroke-width="7" stroke-linecap="round"/><circle cx="127" cy="101" r="4.6" fill="#b9bec3"/><g transform="rotate(-30 126 102)"><rect x="124.5" y="89" width="3" height="14" fill="#FFD23F"/><rect x="124.5" y="85.8" width="3" height="3.4" fill="#E63946"/><path d="M124.5 103h3l-1.5 4Z" fill="#f2cf9b"/><path d="M125.4 105.6h1.2l-.6 1.6Z" fill="#333"/></g></g></svg></div>'+
+  '<div class="pl-belajar" aria-hidden="true"><div class="kb-wrap"></div></div>'+
   '<div class="pl-timer"><div class="pl-bulat">'+cincin+'<b class="pl-angka"></b></div><div class="pl-info"><span class="pl-ket" role="status"></span><span>Sekarang <b class="pl-jam"></b></span></div></div>'+
   '<div class="pl-pilih" role="group" aria-label="Lama fokus">'+[15,25,45].map(function(m){return '<button type="button" data-m="'+m+'">'+m+' menit</button>';}).join('')+'</div>'+
+  '<div class="pl-kar" role="group" aria-label="Karakter belajar"><span>Karakter</span><button type="button" data-kar="m">Cowok</button><button type="button" data-kar="f">Cewek</button></div>'+
   '<div class="pl-aksi"><button type="button" class="pl-mulai"></button><button type="button" class="pl-ulang">Reset</button></div>'+
   '<div class="pl-stat"><span><b class="pl-n1"></b>percobaan</span><span><b class="pl-n2"></b>skor tertinggi</span><span><b class="pl-n3"></b>hari ini</span></div>'+
   '<div class="pl-lagu"><span class="pl-not" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></span><span class="pl-kereta" aria-hidden="true">🛷</span><button type="button" class="pl-main" aria-pressed="false" aria-label="Putar lagu tema"><span class="pl-pl">▶</span></button><div class="pl-jd"><b class="pl-judul"></b><small class="pl-sub"></small></div><span class="pl-eq2" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>'+
@@ -3930,7 +4208,7 @@ function pasang(){
   '<div class="pl-kec"><label for="pl-rate">Kecepatan <b class="pl-kv"></b></label><input type="range" id="pl-rate" class="pl-rate" min="50" max="125" step="5" value="85"></div>'+
   '<div class="pl-sakelar"><button type="button" class="pl-sw pl-nada" aria-pressed="true">Nada ikut turun</button><button type="button" class="pl-sw pl-reverb" aria-pressed="false">Reverb</button></div></div>'+
   '</div></div>';
- document.body.appendChild(pl);buka=false;
+ document.body.appendChild(pl);buka=false;pl.setAttribute('data-kar',kar);KarBelajar.pasang(q('.kb-wrap'),kar);
  pl.addEventListener('change',function(e){if(e.target.classList.contains('pl-file')){tambahFile(e.target.files);e.target.value='';}});
  pl.addEventListener('input',function(e){var t=e.target;
   if(t.classList.contains('pl-rate')){SET.k=Math.max(.5,Math.min(1.25,+t.value/100));simpanSet();terapkanSet();var kv=q('.pl-kv');if(kv)kv.textContent=SET.k.toFixed(2)+'x';segar();}
@@ -3945,6 +4223,7 @@ function pasang(){
   if(b.classList.contains('pl-reverb')){SET.r=SET.r?0:1;simpanSet();terapkanSet();renderDaftar();segar();return;}
   if(b.classList.contains('pl-kecil')){atur(true);q('.pl-tutup').focus({preventScroll:true});return;}
   if(b.classList.contains('pl-tutup')){atur(false);q('.pl-kecil').focus({preventScroll:true});return;}
+  if(b.hasAttribute('data-kar')){var nk=b.getAttribute('data-kar');if(nk==='m'||nk==='f'){kar=nk;try{localStorage.setItem(KARK,kar);}catch(x){}KarBelajar.ganti(kar);}segar();return;}
   if(b.dataset.m){st={dur:b.dataset.m*60,sisa:b.dataset.m*60,akhir:0,selesai:false};}
   else if(b.classList.contains('pl-mulai')){
    try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(x){}
