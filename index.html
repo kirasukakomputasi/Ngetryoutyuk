@@ -3691,7 +3691,8 @@ function kunci(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+
 function awalHari(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
 function getRng(){var v=null;try{v=localStorage.getItem(RK);}catch(e){}return v==='h'||v==='w'||v==='a'?v:'w';}
 function setRng(v){try{localStorage.setItem(RK,v);}catch(e){}}
-var NAMA_RNG={h:'hari ini',w:'7 hari terakhir',a:'sepanjang waktu'};
+var NAMA_RNG={h:'hari ini',w:'7 hari terakhir',a:'sepanjang waktu'},RNG_EN={h:'today',w:'last 7 days',a:'all time'};
+function durEn(s){var m=Math.round(s/60);if(m<60)return m+' min';var j=Math.floor(m/60),r=m%60;return j+' hr'+(r?' '+r+' min':'');}
 function hitung(rng){
  var a=baca(),now=Date.now(),h0=awalHari(now),batas=rng==='h'?h0:rng==='w'?h0-6*DAY:0;
  var tot=0,sesi=0,ronde=0,maks=0,hari={};
@@ -3779,17 +3780,19 @@ function gambar(){
   var su=sumberSitus(),sf=32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 '+sf+'px '+FONT;while(ctx.measureText(su).width>680&&sf>20){sf--;ctx.font='700 '+sf+'px '+FONT;}
   ctx.fillText(su,W-70,cy+132);
   ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='600 30px '+FONT;
-  ctx.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-70,cy+174);
-  var sh=sisaHari(),st2=sh>0?'UTBK '+sh+' hari lagi':(Date.UTC(2027,3,20,17,0,0)>Date.now()?'UTBK kurang dari 1 hari lagi':'');
-  if(st2){ctx.fillStyle='rgba(255,255,255,.66)';ctx.font='600 28px '+FONT;ctx.fillText(st2,W-70,cy+212);}
+  ctx.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-70,cy+174);
+  var sh=sisaHari(),st2=sh>0?'UTBK IN '+sh+(sh===1?' DAY':' DAYS'):(Date.UTC(2027,3,20,17,0,0)>Date.now()?'UTBK IN LESS THAN 1 DAY':'');
+  if(st2){ctx.save();try{ctx.letterSpacing='2px';}catch(e){}ctx.font='800 38px '+FONT;var tw2=ctx.measureText(st2).width;
+   rr(ctx,W-70-tw2-30,cy+190,tw2+42,64,32);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.42)';ctx.stroke();
+   ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText(st2,W-70-1,cy+235);ctx.restore();}
   var nm=namaPengguna();if(nm){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='600 34px '+FONT;ctx.fillText(nm,70,cy+112);}
   /* bawah: durasi besar + lencana */
   ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='700 34px '+FONT;
-  ctx.fillText(('FOKUS '+NAMA_RNG[SH.rng]).toUpperCase(),70,1010);
-  var txt=durTeks(H.tot).replace('jam','jam').replace('mnt','mnt'),fs=150;ctx.font='800 '+fs+'px '+FONT;
+  ctx.fillText(('FOCUS '+RNG_EN[SH.rng]).toUpperCase(),70,1010);
+  var txt=durEn(H.tot),fs=150;ctx.font='800 '+fs+'px '+FONT;
   var mw=ctx.measureText(txt).width;if(mw>940){fs=Math.floor(fs*940/mw);ctx.font='800 '+fs+'px '+FONT;}
   ctx.fillStyle='#fff';ctx.fillText(txt,66,1010+30+fs*.82);
-  var pills=[['🍅',H.ronde+' ronde'],['✅',H.sesi+' sesi'],['📝',H.to+' TO']],px=70,py=1220;
+  var pills=[['🍅',H.ronde+(H.ronde===1?' round':' rounds')],['✅',H.sesi+(H.sesi===1?' session':' sessions')],['📝',H.to+(H.to===1?' tryout':' tryouts')]],px=70,py=1220;
   pills.forEach(function(p){
    ctx.font='700 40px '+FONT;var tw=ctx.measureText(p[1]).width,w=tw+48+60+22;
    rr(ctx,px,py,w,96,48);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.42)';ctx.stroke();
@@ -3836,7 +3839,7 @@ function blob(cb){var cv=document.getElementById('fkcv');if(!cv)return;try{cv.to
 function simpan(){gambar().then(function(){blob(function(b){var a=document.createElement('a'),u=URL.createObjectURL(b),d=new Date();a.href=u;a.download='fokus-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);toast('Gambar tersimpan.');});});}
 function bagikan(){gambar().then(function(){blob(function(b){
  var f=null;try{f=new File([b],'hasil-fokus.png',{type:'image/png'});}catch(e){}
- if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Hasil fokus belajarku',text:'Fokus '+NAMA_RNG[SH.rng]+': '+durTeks(hitung(SH.rng).tot)+' 🔥'}).catch(function(){});}
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'My focus stats',text:'Focus '+RNG_EN[SH.rng]+': '+durEn(hitung(SH.rng).tot)+' 🔥'}).catch(function(){});}
  else{simpan();}});});}
 function pakaiFile(file){
  if(!file||!/^image\//.test(file.type)){toast('Pilih file gambar ya.');return;}
