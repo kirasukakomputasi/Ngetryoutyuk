@@ -1615,7 +1615,9 @@ function renderHistory(){
     rows+='<button class="hitem" data-act="result" data-id="'+a.id+'"><span class="chip'+(isLit(a.subj)?' pm':'')+'">'+a.subj+' · TO'+(a.to||1)+(a.fid?' · Full':'')+'</span><span><span class="t">Percobaan ke-'+a._n+'</span><br><span class="s">'+fdate(a.ts)+' · '+a.ok+' benar · '+fmt(a.dur)+'</span></span><span class="sc">'+a.score+'<small>dari 100</small></span></button>';
   });
   var body=A.length?'<div class="panel"><h2>Perkembangan skor</h2>'+chart(list)+'<div class="key">'+ORDER.filter(function(k){return list.some(function(a){return a.subj===k;});}).map(function(k){return '<span><i style="background:'+SCOL[k]+'"></i>'+k+'</span>';}).join('')+'</div></div>'+fullHist()+'<div class="hlist">'+(rows||'<div class="emptybox">Belum ada percobaan untuk filter ini.</div>')+'</div>':'<div class="emptybox"><b>Riwayat masih kosong</b>Selesaikan satu tryout, lalu skornya akan muncul di sini.<div style="margin-top:16px"><button class="btn" data-act="home">Mulai tryout</button></div></div>';
-  $('#app').innerHTML='<div class="wrap"><div class="page-head"><div><span class="stk">Riwayat</span><h1>Skor tiap percobaan</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Filter mapel">'+[['all','Semua']].concat(ORDER.map(function(k){return [k,k];})).map(function(x){return '<button data-act="hf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="Filter tryout">'+[['all','Semua TO'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4']].map(function(x){return '<button data-act="htf" data-v="'+x[0]+'" aria-pressed="'+(S.tf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div></div><p class="muted" style="margin-bottom:16px">'+(storeMode==='cloud'&&!syncErr?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.')+'</p>'+(window.fokusPanel?window.fokusPanel():'')+body+(A.length?'<div style="margin-bottom:40px"><button class="btn ghost sm" data-act="clear">Hapus semua riwayat</button></div>':'')+'</div>';
+  var rt=S.rt==='belajar'?'belajar':'tryout',tabs='<div class="seg rtab" role="group" aria-label="Jenis riwayat" style="margin:14px 0 16px;align-self:flex-start;display:inline-flex">'+[['tryout','📝 Tryout'],['belajar','⏱️ Belajar']].map(function(x){return '<button data-act="rt" data-v="'+x[0]+'" aria-pressed="'+(rt===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(rt==='belajar'){$('#app').innerHTML='<div class="wrap">'+tabs+'<div class="page-head"><div><span class="stk">Riwayat</span><h1>Statistik belajar</h1></div></div><p class="muted" style="margin-bottom:16px">Dari Timer fokus dan Pomodoro di Dynamic Island. Tersimpan di perangkat ini.</p>'+(window.fokusPanel?window.fokusPanel():'')+'</div>';return;}
+  $('#app').innerHTML='<div class="wrap">'+tabs+'<div class="page-head"><div><span class="stk">Riwayat</span><h1>Skor tiap percobaan</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Filter mapel">'+[['all','Semua']].concat(ORDER.map(function(k){return [k,k];})).map(function(x){return '<button data-act="hf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="Filter tryout">'+[['all','Semua TO'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4']].map(function(x){return '<button data-act="htf" data-v="'+x[0]+'" aria-pressed="'+(S.tf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div></div><p class="muted" style="margin-bottom:16px">'+(storeMode==='cloud'&&!syncErr?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.')+'</p>'+body+(A.length?'<div style="margin-bottom:40px"><button class="btn ghost sm" data-act="clear">Hapus semua riwayat</button></div>':'')+'</div>';
 }
 function render(){
   if(S.view==='exam'&&!P)S.view='home';
@@ -1683,6 +1685,7 @@ document.addEventListener('click',function(e){
     case 'home':S.view='home';location.hash='#beranda';render();break;
     case 'history':S.view='history';location.hash='#riwayat';render();break;
     case 'hf':S.hf=d.v;render();break;
+    case 'rt':S.rt=d.v==='belajar'?'belajar':'tryout';render();window.scrollTo(0,0);break;
     case 'start':{var k=d.s,to=+d.to||S.to,Z=QZ(to,k);
       if(P){toast('Selesaikan atau batalkan tryout yang sedang berjalan dulu.');break;}
       if(F){toast('TO Full sedang berjalan. Lanjutkan atau akhiri dulu.');break;}
@@ -3748,8 +3751,8 @@ function cover(ctx,im,W,H){var r=Math.max(W/im.width,H/im.height),w=im.width*r,h
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 var FONT='ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 function namaPengguna(){try{return (window.PR&&PR.nama)||'';}catch(e){return '';}}
-function sumberSitus(){try{if(/^https?:$/.test(location.protocol)){var p=location.pathname.replace(/index\.html?$/i,'').replace(/\/+$/,'');return location.host+p;}}catch(e){}return 'Ngetryoutyuk';}
-function sisaHari(){try{return Math.max(0,Math.ceil((Date.UTC(2027,3,20,17,0,0)-Date.now())/864e5));}catch(e){return 0;}}
+function sumberSitus(){return 'kirasukakomputasi.github.io/Ngetryoutyuk';}
+function sisaHari(){try{return Math.max(0,Math.floor((Date.UTC(2027,3,20,17,0,0)-Date.now())/864e5));}catch(e){return 0;}}
 function gambar(){
  var my=++tok,cv=document.getElementById('fkcv');if(!cv)return Promise.resolve();
  var id=SH.bg,url=urlBg(id),H=hitung(SH.rng),foto=fotoBeranda();
@@ -3773,12 +3776,12 @@ function gambar(){
   var kh=206,ks=kr?Math.round(kh*kr.width/kr.height):128,ix=W-70-bw-18-ks;
   if(kr)ctx.drawImage(kr,ix,cy-kh/2-8,ks,kh);else{rr(ctx,ix+32,cy-34,64,64,18);ctx.fillStyle='#FFD23F';ctx.fill();ctx.font='36px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('✏️',ix+64,cy+14);}
   ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='600 34px '+FONT;
-  var su=sumberSitus(),sf=32;ctx.font='600 '+sf+'px '+FONT;while(ctx.measureText(su).width>bw&&sf>22){sf--;ctx.font='600 '+sf+'px '+FONT;}
-  while(ctx.measureText(su).width>bw&&su.length>6){su=su.slice(0,-2);}if(su!==sumberSitus())su=su.replace(/.$/,'…');
-  ctx.fillText(su,W-70,cy+78);
+  var su=sumberSitus(),sf=32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='700 '+sf+'px '+FONT;while(ctx.measureText(su).width>680&&sf>20){sf--;ctx.font='700 '+sf+'px '+FONT;}
+  ctx.fillText(su,W-70,cy+132);
   ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='600 30px '+FONT;
-  ctx.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-70,cy+122);
-  var sh=sisaHari();if(sh>0){ctx.fillStyle='rgba(255,255,255,.66)';ctx.font='600 28px '+FONT;ctx.fillText('UTBK '+sh+' hari lagi',W-70,cy+162);}
+  ctx.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-70,cy+174);
+  var sh=sisaHari(),st2=sh>0?'UTBK '+sh+' hari lagi':(Date.UTC(2027,3,20,17,0,0)>Date.now()?'UTBK kurang dari 1 hari lagi':'');
+  if(st2){ctx.fillStyle='rgba(255,255,255,.66)';ctx.font='600 28px '+FONT;ctx.fillText(st2,W-70,cy+212);}
   var nm=namaPengguna();if(nm){ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='600 34px '+FONT;ctx.fillText(nm,70,cy+112);}
   /* bawah: durasi besar + lencana */
   ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='700 34px '+FONT;
@@ -3794,7 +3797,7 @@ function gambar(){
    ctx.font='700 40px '+FONT;ctx.fillText(p[1],px+26+60+10,py+62);px+=w+18;});
  });
 }
-function tahapFoto(sec){var j=sec/3600;return j<3?0:j<7?1:j<8?2:j<10?3:4;}
+function tahapFoto(sec){var j=sec/3600;return j<2?0:j<5?1:j<6?3:4;}
 function sesiFoto(sec){
  var k='m';try{k=localStorage.getItem('to_kar')==='f'?'f':'m';}catch(e){}
  var i=tahapFoto(sec),key=k+i;
@@ -4120,7 +4123,7 @@ return {
  pasang:function(hb,hn,k){hs.b=hb;hs.n=hn;pastikan(k);},
  ganti:function(k){pastikan(k);['b','n'].forEach(function(x){if(ms[x])ms[x].sinkron(term[x][0],term[x][1],term[x][2]);});},
  sinkron:function(i,r,vb,vn){term.b=[i,r,vb];term.n=[i,r,vn];if(ms.b)ms.b.sinkron(i,r,vb);if(ms.n)ms.n.sinkron(i,r,vn);},
- tahap:function(m){return m<.2?0:m<.45?1:m<.7?2:m<.9?3:4;},
+ tahap:function(m){return m<.25?0:m<.5?1:m<.75?3:4;},
  jenis:function(){return jenis;},
  foto:function(k,i,px){return new Promise(function(res){
   try{var hh=Math.round(px*390/400),h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px;top:0;width:'+px+'px;height:'+hh+'px;visibility:hidden;pointer-events:none';document.body.appendChild(h);
