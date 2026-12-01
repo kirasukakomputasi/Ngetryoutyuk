@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>Tryout UTBK</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14102b"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tryout UTBK">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@500;600;700&family=Space+Mono:wght@700&family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -3794,10 +3795,10 @@ function gambar(){
   if(st2){ctx.save();try{ctx.letterSpacing='1px';}catch(e){}ctx.font='700 34px '+FONT;var tw2=ctx.measureText(st2).width,px2=70+lw+26;
    rr(ctx,px2,1028,tw2+50,64,32);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.38)';ctx.stroke();
    ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillText(st2,px2+25,1072);ctx.restore();}
-  var txt=durEn(H.tot),fs=168,mx=kr?730:940;ctx.font='800 '+fs+'px '+FONT;
+  var txt=durEn(H.tot),fs=168,mx=730;ctx.font='800 '+fs+'px '+FONT;
   var mw=ctx.measureText(txt).width;if(mw>mx){fs=Math.floor(fs*mx/mw);ctx.font='800 '+fs+'px '+FONT;}
   ctx.fillStyle='#fff';ctx.fillText(txt,64,1242);
-  if(kr){var kh=215,ks=Math.round(kh*kr.width/kr.height);ctx.drawImage(kr,W-70-ks+10,1254-kh,ks,kh);}
+  if(kr){var kh=215,ks=Math.round(kh*kr.width/kr.height);ctx.drawImage(kr,W-70-ks+10,1254-kh,ks,kh);}else{ctx.save();ctx.textAlign='center';ctx.font='130px '+FONT;ctx.fillText(['✍️','🤔','📚','🔥','💥'][tahapFoto(H.tot)],W-70-90,1215);ctx.restore();}
   var pills=[['t',H.ronde+(H.ronde===1?' round':' rounds')],['c',H.sesi+(H.sesi===1?' session':' sessions')],['n',H.to+(H.to===1?' tryout':' tryouts')]],px=70,py=1303,ph=104,pf=40,tot=0;
   function lebar(){tot=0;ctx.font='700 '+pf+'px '+FONT;pills.forEach(function(p){tot+=ctx.measureText(p[1]).width+24+46+14+28;});tot+=32;}
   lebar();while(tot>940&&pf>24){pf-=2;lebar();}
@@ -3808,13 +3809,14 @@ function gambar(){
    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(p[1],px+24+46+14,py+ph/2+pf*.35);px+=w+16;});
  });
 }
-function tahapFoto(sec){var j=sec/3600;return j<2?0:j<5?1:j<6?3:4;}
+function tahapFoto(sec){var j=sec/3600;return j<1?0:j<2?1:j<3?2:j<4?3:4;}
 function sesiFoto(sec){
  var k='m';try{k=localStorage.getItem('to_kar')==='f'?'f':'m';}catch(e){}
  var i=tahapFoto(sec),key=k+i;
  if(cache[key])return Promise.resolve(cache[key]);
  if(!window.KarBelajar||!KarBelajar.foto)return Promise.resolve(null);
- return KarBelajar.foto(k,i,300).then(function(c){if(c)cache[key]=c;return c;});
+ function coba(n){return Promise.race([KarBelajar.foto(k,i,300),new Promise(function(r){setTimeout(function(){r(null);},3500);})]).then(function(c){if(c){cache[key]=c;return c;}return n>0?coba(n-1):null;}).catch(function(){return n>0?coba(n-1):null;});}
+ return coba(2);
 }
 function cover2(ctx,im,x,y,s){var r=Math.max(s/im.width,s/im.height),w=im.width*r,h=im.height*r;ctx.drawImage(im,x+(s-w)/2,y+(s-h)/2,w,h);}
 
@@ -4526,3 +4528,4 @@ new MutationObserver(cek).observe(root,{attributes:true,attributeFilter:['data-s
 cek();
 })();
 </script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
