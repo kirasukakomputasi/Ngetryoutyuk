@@ -3767,6 +3767,9 @@ function logPanel(){
 }
 function panel(){return panelStat()+logPanel();}
 window.fokusPanel=panel;
+function panaskan(){try{var H=hitung('h');sesiFoto(H.tot);sesiFoto(H.tot+3600);}catch(e){}}
+setTimeout(panaskan,2500);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(panaskan,600);});
+window.fokusPanaskan=panaskan;
 window.FokusLog={catat:catat};
 
 /* ---------- kartu bagikan ---------- */
@@ -3861,8 +3864,10 @@ function sesiFoto(sec){
  var i=tahapFoto(sec),key=k+i;
  if(cache[key])return Promise.resolve(cache[key]);
  if(!window.KarBelajar||!KarBelajar.foto)return Promise.resolve(null);
- function coba(n){return Promise.race([KarBelajar.foto(k,i,300),new Promise(function(r){setTimeout(function(){r(null);},3500);})]).then(function(c){if(c){cache[key]=c;return c;}return n>0?coba(n-1):null;}).catch(function(){return n>0?coba(n-1):null;});}
- return coba(2);
+ function kosong(c){try{var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0,j;for(j=3;j<d.length;j+=16)if(d[j]>20)n++;return n<250;}catch(e){return false;}}
+ function tunda(ms){return new Promise(function(r){setTimeout(r,ms);});}
+ function coba(n){return Promise.race([KarBelajar.foto(k,i,300),new Promise(function(r){setTimeout(function(){r(null);},4000);})]).then(function(c){if(c&&!kosong(c)){cache[key]=c;return c;}return n>0?tunda(350).then(function(){return coba(n-1);}):null;}).catch(function(){return n>0?tunda(350).then(function(){return coba(n-1);}):null;});}
+ return coba(5);
 }
 function cover2(ctx,im,x,y,s){var r=Math.max(s/im.width,s/im.height),w=im.width*r,h=im.height*r;ctx.drawImage(im,x+(s-w)/2,y+(s-h)/2,w,h);}
 
