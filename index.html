@@ -1485,7 +1485,7 @@ function renderHome(){
   var total=A.length,best=total?Math.max.apply(null,A.map(function(a){return a.score;})):'–';
   var res='';
   if(P){var left=Math.round((P.end-Date.now())/1000);res='<div class="resume"><div><b>'+(P.fid?'TO Full · subtes ':'Tryout ')+P.subj+' (TO'+P.to+') belum selesai.</b> '+(left>0?'Sisa waktu '+fmt(left)+'.':'Waktu sudah habis.')+'</div><span class="sp"></span><button class="btn ghost sm" data-act="drop">Batalkan</button><button class="btn sm blue" data-act="resume">'+(left>0?'Lanjutkan':'Lihat hasil')+'</button></div>';}
-  if(F&&!P){var nx=F.order[F.idx];res+='<div class="resume"><div><b>TO Full (TO'+F.to+') sedang berjalan.</b> Subtes berikutnya: '+nx+' ('+(F.idx+1)+'/'+F.order.length+').</div><span class="sp"></span><button class="btn ghost sm" data-act="fend">Akhiri</button><button class="btn sm blue" data-act="fnext">Lanjutkan</button></div>';}
+  if(F&&!P){var nx=F.order[F.idx];res+='<div class="resume"><div><b>TO Full (TO'+F.to+') sedang berjalan.</b> Subtes berikutnya: '+nx+' ('+(F.idx+1)+'/'+F.order.length+')'+(F.until?', mulai otomatis setelah istirahat':'')+'.</div><span class="sp"></span><button class="btn ghost sm" data-act="fend">Akhiri</button><button class="btn sm blue" data-act="fnext">Lanjutkan</button></div>';}
   $('#app').innerHTML='<div class="wrap"><div class="hero"><div><span class="stk">Tryout '+S.to+' · Pola UTBK 26/27</span>'+fotoBox()+'<h1>Nge-<mark>UTBK</mark> yuk!</h1><p class="lead">Pelan-pelan juga nggak apa-apa, yang penting jalan terus. Satu soal hari ini, satu langkah lebih dekat ke kampus impianmu. Kamu pasti bisa! 💪</p></div><div class="hero-r"><div class="statpile" aria-label="Ringkasan"><div class="stat s1"><b>'+total+'</b><span>percobaan</span></div><div class="stat s2"><b>'+best+'</b><span>skor tertinggi</span></div></div>'+udHTML()+'</div></div>'+res+tosw()+fullCard()+'<div class="subjects">'+subjList(S.to).map(function(k){return subjCard(k);}).join('')+'</div><div class="rules" style="grid-template-columns:1fr"><div class="rule"><b>Feedback or suggestions?</b>Send them to <a href="https://x.com/akirasukapoint" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px">@akirasukapoint</a> on X.</div></div>';
 }
 
@@ -1495,12 +1495,13 @@ function fullCard(){
   var runs=fullRuns(S.to).filter(function(r){return r.full;}),best=runs.length?Math.max.apply(null,runs.map(function(r){return r.pct;})):'–',last=runs.length?runs[runs.length-1]:null;
   var chips=L.map(function(k,i){var z=QZ(S.to,k);return (i===4?'<span class="fc-sep">LITERASI →</span>':'')+'<span class="chip'+(isLit(k)?' pm':'')+'">'+k+' <small>'+String(z.minutes).replace('.',',')+'′</small></span>';}).join('');
   var busy=!!(P||F);
-  return '<section class="fullcard" aria-labelledby="hfull"><div class="fc-head"><span class="stk">Format UTBK</span><h2 id="hfull">TO Full · Tryout '+S.to+'</h2><p>'+L.length+' subtes berurutan (TPS dulu, baru Literasi) · '+qn+' soal · '+String(tot).replace('.',',')+' menit</p></div><div class="fc-body"><div class="fc-order"><span class="fc-sep">TPS →</span>'+chips+'</div><div class="triple"><div><b>'+runs.length+'</b><span>Percobaan</span></div><div><b>'+best+'</b><span>Terbaik</span></div><div><b>'+(last?last.pct:'–')+'</b><span>Terakhir</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue" data-act="fstart" data-to="'+S.to+'"'+(busy?' disabled':'')+'>'+(runs.length?'Ulangi TO Full →':'Mulai TO Full →')+'</button>'+(last?'<button class="btn ghost" data-act="fresult" data-f="'+last.fid+'">Lihat hasil terakhir</button>':'')+'</div></div></section>';
+  return '<section class="fullcard" aria-labelledby="hfull"><div class="fc-head"><span class="stk">Format UTBK</span><h2 id="hfull">TO Full · Tryout '+S.to+'</h2><p>'+L.length+' subtes (TPS dulu, baru Literasi; urutan diacak) · '+qn+' soal · '+String(tot).replace('.',',')+' menit</p></div><div class="fc-body"><div class="fc-order"><span class="fc-sep">TPS →</span>'+chips+'</div><div class="triple"><div><b>'+runs.length+'</b><span>Percobaan</span></div><div><b>'+best+'</b><span>Terbaik</span></div><div><b>'+(last?last.pct:'–')+'</b><span>Terakhir</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue" data-act="fstart" data-to="'+S.to+'"'+(busy?' disabled':'')+'>'+(runs.length?'Ulangi TO Full →':'Mulai TO Full →')+'</button>'+(last?'<button class="btn ghost" data-act="fresult" data-f="'+last.fid+'">Lihat hasil terakhir</button>':'')+'</div></div></section>';
 }
 function renderBreak(){
   topbar();
-  var a=A.filter(function(x){return x.id===F.ids[F.ids.length-1];})[0],Z=QZ(F.to,a.subj),nx=QZ(F.to,F.order[F.idx]);
-  $('#app').innerHTML='<div class="wrap"><div class="result"><div class="score" role="img" aria-label="Skor '+a.score+'"><b>'+a.score+'</b><span>dari 100</span><div class="stamp">'+a.subj+'</div></div><div><span class="stk">TO Full · '+F.idx+' dari '+F.order.length+' subtes selesai</span><h1>'+Z.name+' terkumpul.</h1><div class="rtiles"><div class="rtile g"><b>'+a.ok+'</b><span>Benar</span></div><div class="rtile r"><b>'+a.bad+'</b><span>Salah</span></div><div class="rtile"><b>'+a.blank+'</b><span>Kosong</span></div></div><p style="font-weight:700;margin-bottom:16px">Berikutnya: <b>'+nx.name+'</b> ('+F.order[F.idx]+') · '+nx.q.length+' soal · '+String(nx.minutes).replace('.',',')+' menit. Timer baru jalan saat kamu menekan tombol di bawah.</p><div class="actions"><button class="btn blue" data-act="fnext">Mulai '+F.order[F.idx]+' →</button><button class="btn ghost" data-act="fend">Akhiri TO Full</button></div></div></div></div>';
+  if(!F||!F.until){S.view='home';return renderHome();}
+  var nx=QZ(F.to,F.order[F.idx]),n=F.order.length,lit2=isLit(F.order[F.idx])&&!isLit(F.order[F.idx-1]);
+  $('#app').innerHTML='<div class="wrap"><div class="result"><div class="score" role="img" aria-label="Istirahat"><b id="rest" class="mono" style="font-size:54px">'+fmt(Math.max(0,(F.until-Date.now())/1000))+'</b><span>istirahat</span><div class="stamp">REHAT</div></div><div><span class="stk">TO Full · '+F.idx+' dari '+n+' subtes selesai</span><h1>Subtes terkumpul. Istirahat sebentar.</h1><p style="font-weight:700;margin-bottom:10px">Berikutnya: <b>'+nx.name+'</b> ('+F.order[F.idx]+') · '+nx.q.length+' soal · '+String(nx.minutes).replace('.',',')+' menit.'+(lit2?' Kamu pindah ke kelompok <b>Literasi</b>.':'')+'</p><p class="muted" style="margin-bottom:16px">Subtes berikutnya mulai otomatis begitu hitung mundur habis. Nilai baru ditampilkan setelah semua subtes selesai.</p><div class="actions"><button class="btn blue" data-act="fnext">Mulai sekarang →</button><button class="btn ghost" data-act="fend">Akhiri TO Full</button></div></div></div></div>';
 }
 function renderFinal(){
   topbar();
@@ -1630,28 +1631,38 @@ function mclose(){$('#layer').innerHTML='';}
 function shimmerModal(){var d=document.querySelector('#layer .dialog');if(!d)return;d.classList.add('skl');setTimeout(function(){d.classList.remove('skl');},550);}
 
 /* ===== Alur ujian ===== */
-function begin(to,k,fid){
-  mclose();var Z=QZ(to,k),now=Date.now();
+function begin(to,k,fid,at){
+  mclose();var Z=QZ(to,k),now=at||Date.now();
   P={subj:k,to:to,start:now,end:now+Z.minutes*60000,ans:{},flags:{},cur:0,fid:fid||null};lsSet('to_prog',P);
   S.view='exam';navOpen=false;render();startTick();
 }
 function finish(auto){
-  if(!P)return;clearInterval(tick);mclose();
+  if(!P)return;clearInterval(tick);mclose();var base=auto?P.end:Date.now();
   var Z=QZ(P.to,P.subj),g=grade(P.to,P.subj,P.ans),used=Math.min(Z.minutes*60,Math.round((Date.now()-P.start)/1000));
   var fid=P.fid||'';var a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),fid:fid,subj:P.subj,to:P.to,ts:P.start,dur:auto?Z.minutes*60:used,score:g.score,ok:g.ok,bad:g.bad,blank:g.blank,ans:P.ans};
-  P=null;lsSet('to_prog',null);saveAtt(a);navOpen=false;
+  P=null;lsSet('to_prog',null);var tahan=!!(fid&&F&&F.fid===fid);if(!tahan)saveAtt(a);navOpen=false;
   if(auto)toast('Waktu habis. Jawabanmu dikumpulkan otomatis.');
   if(fid&&F&&F.fid===fid){
-    F.ids.push(a.id);F.idx++;lsSet('to_full',F);
-    if(F.idx>=F.order.length){FR={fid:fid};F=null;lsSet('to_full',null);S.view='ffinal';}else{S.view='fbreak';}
+    (F.pend=F.pend||[]).push(a);F.ids.push(a.id);F.idx++;
+    if(F.idx>=F.order.length){selesaiFull();}else{F.until=base+REST*1000;lsSet('to_full',F);S.view='fbreak';}
     render();return;
   }
   S.view='result';render2(a);
 }
+var REST=60;
+function acak(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function urutFull(to){var L=subjList(to);return acak(L.filter(function(k){return !isLit(k);})).concat(acak(L.filter(isLit)));}
+function selesaiFull(){var fid=F.fid;(F.pend||[]).forEach(saveAtt);FR={fid:fid};F=null;lsSet('to_full',null);S.view='ffinal';}
+function fullTick(){
+  if(!F||P)return;
+  if(F.until&&Date.now()>=F.until){var at=F.until;F.until=0;lsSet('to_full',F);mclose();begin(F.to,F.order[F.idx],F.fid,at);return;}
+  if(S.view==='fbreak'&&F.until){var e=$('#rest');if(e)e.textContent=fmt(Math.max(0,(F.until-Date.now())/1000));}
+}
+setInterval(fullTick,500);
 function render2(a){window.scrollTo(0,0);renderResult(a);}
 function confirmFinish(){
   var Z=QZ(P.to,P.subj),n=Z.q.filter(function(q,i){return isAnswered(q,P.ans[i]);}).length,fl=Object.keys(P.flags).filter(function(k){return P.flags[k];}).length;
-  modal('<h3>Kumpulkan sekarang?</h3><p>'+n+' dari '+Z.q.length+' soal sudah dijawab'+(Z.q.length-n?', '+(Z.q.length-n)+' masih kosong':'')+'.'+(fl?' '+fl+' soal ditandai ragu.':'')+'</p><p>Sisa waktu '+fmt((P.end-Date.now())/1000)+'. Setelah dikumpulkan, jawaban tidak bisa diubah.'+(P.fid?' Kamu lanjut ke subtes berikutnya.':'')+'</p><div class="actions"><button class="btn ghost" data-act="mclose">Lanjut mengerjakan</button><button class="btn" data-act="dofinish">Kumpulkan</button></div>');
+  modal('<h3>Kumpulkan sekarang?</h3><p>'+n+' dari '+Z.q.length+' soal sudah dijawab'+(Z.q.length-n?', '+(Z.q.length-n)+' masih kosong':'')+'.'+(fl?' '+fl+' soal ditandai ragu.':'')+'</p><p>Sisa waktu '+fmt((P.end-Date.now())/1000)+'. Setelah dikumpulkan, jawaban tidak bisa diubah.'+(P.fid?' Kamu istirahat 1 menit, lalu subtes berikutnya mulai otomatis. Nilai tampil setelah semua subtes selesai.':'')+'</p><div class="actions"><button class="btn ghost" data-act="mclose">Lanjut mengerjakan</button><button class="btn" data-act="dofinish">Kumpulkan</button></div>');
 }
 function save(){lsSet('to_prog',P);}
 
@@ -1695,11 +1706,11 @@ document.addEventListener('click',function(e){
     case 'tosel':S.to=[1,2,3,4].indexOf(+d.v)>=0?+d.v:1;lsSet('to_sel',S.to);render();break;
     case 'htf':S.tf=d.v;render();break;
     case 'fstart':{var to=+d.to||1;if(P||F){toast('Selesaikan dulu tryout yang sedang berjalan.');break;}var L=subjList(to),qn=0,tm=0;L.forEach(function(k){var z=QZ(to,k);qn+=z.q.length;tm+=z.minutes;});
-      modal('<h3>Mulai TO Full TO'+to+'?</h3><p>'+L.length+' subtes berurutan ('+L.join(' → ')+'), '+qn+' soal, total '+String(tm).replace('.',',')+' menit. Tiap subtes punya timer sendiri. Timer subtes pertama langsung jalan begitu kamu menekan Mulai.</p><div class="actions"><button class="btn ghost" data-act="mclose">Nanti dulu</button><button class="btn" data-act="fgo" data-to="'+to+'">Mulai sekarang</button></div>');break;}
-    case 'fgo':{var to=+d.to||1;if(P||F)break;mclose();F={fid:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to:to,order:subjList(to),idx:0,ids:[]};lsSet('to_full',F);begin(to,F.order[0],F.fid);break;}
-    case 'fnext':{if(!F||P)break;mclose();begin(F.to,F.order[F.idx],F.fid);break;}
+      modal('<h3>Ini bukan latihan santai, ini gladi resik.</h3><p style="color:var(--ink);font-weight:600">Di ruang ujian nanti tidak ada AI dan tidak ada contekan, jadi di sini juga jangan. Skor hasil curang cuma membohongi dirimu sendiri, dan kamu tidak akan tahu posisimu yang sebenarnya.</p><p>'+L.length+' subtes · '+qn+' soal · '+String(tm).replace('.',',')+' menit. Urutan subtes diacak di tiap kelompok (TPS dulu, baru Literasi). Waktu terus berjalan tanpa dijeda, ada istirahat 1 menit antar subtes, lalu subtes berikutnya mulai otomatis. Nilai baru muncul setelah semua subtes selesai.</p><p style="color:var(--ink);font-weight:600;margin-top:10px">Kamu sudah belajar sejauh ini. Kerjakan semampumu, percayai dirimu.</p><p style="color:var(--ink);font-weight:800;margin-top:12px">God bless you all. 🙏</p><div class=\"actions\"><button class=\"btn ghost\" data-act=\"mclose\">Nanti dulu</button><button class=\"btn\" data-act=\"fgo\" data-to=\"'+to+'\">Siap, aku mulai</button></div>');break;}
+    case 'fgo':{var to=+d.to||1;if(P||F)break;mclose();F={fid:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to:to,order:urutFull(to),idx:0,ids:[],pend:[],until:0};lsSet('to_full',F);begin(to,F.order[0],F.fid);break;}
+    case 'fnext':{if(!F||P)break;mclose();F.until=0;lsSet('to_full',F);begin(F.to,F.order[F.idx],F.fid);break;}
     case 'fend':modal('<h3>Akhiri TO Full?</h3><p>Subtes yang sudah dikumpulkan tetap tersimpan. Subtes yang belum dikerjakan dilewati.</p><div class="actions"><button class="btn ghost" data-act="mclose">Lanjut TO Full</button><button class="btn danger" data-act="dofend">Akhiri</button></div>');break;
-    case 'dofend':{mclose();var ids=F?F.ids.length:0,fid=F?F.fid:null;F=null;lsSet('to_full',null);if(ids){FR={fid:fid};S.view='ffinal';}else S.view='home';render();break;}
+    case 'dofend':{mclose();var ids=F?Math.max(F.ids.length,(F.pend||[]).length):0,fid=F?F.fid:null;if(F&&F.pend)F.pend.forEach(saveAtt);F=null;lsSet('to_full',null);if(ids){FR={fid:fid};S.view='ffinal';}else S.view='home';render();break;}
     case 'fresult':FR={fid:d.f};S.view='ffinal';render();break;
     case 'glass':setUI('glass',d.v==='off'?false:d.v);applyGlass();skinModal();break;
     case 'font':setUI('font',!fontOn());applyGlass();skinModal();break;
@@ -1733,7 +1744,7 @@ function refreshNav(){var Z=QZ(P.to,P.subj),bs=document.querySelectorAll('.ngrid
 document.addEventListener('input',function(e){var el=e.target;if(!el.classList||!el.classList.contains('numin')||!P)return;var v=el.value.replace(/[^0-9,.\-]/g,'');if(v!==el.value)el.value=v;if(v.trim()==='')delete P.ans[P.cur];else P.ans[P.cur]=v;save();refreshNav();});
 function renderBody(top){var y=window.scrollY;renderExam();if(!top)window.scrollTo(0,y);else window.scrollTo(0,0);}
 window.addEventListener('hashchange',function(){if(S.view==='exam')return;if(location.hash==='#riwayat')S.view='history';else if(location.hash==='#beranda')S.view='home';else return;render();});
-document.addEventListener('visibilitychange',tickNow);
+document.addEventListener('visibilitychange',function(){tickNow();fullTick();});
 
 if(location.hash==='#riwayat')S.view='history';
 if(P&&P.end<=Date.now()&&false){}
