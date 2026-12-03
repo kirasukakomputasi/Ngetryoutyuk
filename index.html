@@ -1376,12 +1376,25 @@ var F=lsGet('to_full'),FR=null;
 var tick=null,navOpen=false;
 var ORDER=['PU','PPU','PBM','PK','LBI','LBE','PM'],LIT={LBI:1,LBE:1,PM:1};
 var SCOL={PU:'#3E5CFF',PPU:'#2FBF86',PBM:'#9B7BFF',PK:'#1B8FD9',LBI:'#F5A623',LBE:'#E8590C',PM:'#FF6B9A'};
+/* Perkiraan skor UTBK 2027 berdasarkan jumlah benar (estimasi pribadi, asumsi linear, bukan konversi resmi SNPMB) */
+var TBL={
+PU:[306.0,325.6,345.2,364.8,384.5,404.1,423.7,443.3,462.9,482.5,502.1,521.8,541.4,561.0,580.6,600.2,619.8,639.4,659.1,678.7,698.3,717.9,737.5,757.1,776.7,796.4,816.0,835.6,855.2,874.8,894.4],
+PPU:[231.9,267.1,302.3,337.4,372.6,407.8,443.0,478.1,513.3,548.5,583.6,618.8,654.0,689.2,724.3,759.5,794.7,829.9,865.0,900.2,935.4],
+PBM:[229.8,265.3,300.9,336.4,372.0,407.5,443.1,478.6,514.2,549.7,585.3,620.8,656.4,691.9,727.5,763.0,798.6,834.1,869.7,905.2,940.8],
+PK:[357.1,397.9,438.7,479.6,520.4,561.2,602.0,642.9,683.7,724.5,765.3,806.1,847.0,887.8,928.6,969.4,1010.3,1051.1,1091.9,1132.7,1173.5],
+LBE:[317.2,345.8,374.5,403.2,431.9,460.6,489.2,517.9,546.6,575.3,604.0,632.6,661.3,690.0,718.7,747.3,776.0,804.7,833.4,862.1,890.7],
+LBI:[228.8,252.3,275.9,299.4,323.0,346.5,370.0,393.6,417.1,440.7,464.2,487.8,511.3,534.9,558.4,582.0,605.5,629.1,652.6,676.2,699.7,723.2,746.8,770.3,793.9,817.4,841.0,864.5,888.1,911.6,935.2],
+PM:[266.9,303.4,340.0,376.5,413.1,449.6,486.1,522.7,559.2,595.8,632.3,668.8,705.4,741.9,778.5,815.0,851.5,888.1,924.6,961.2,997.7]
+};
+function skorSub(k,ok,n){var a=TBL[k];if(!a)return 0;var mx=a.length-1,i=n===mx?ok:Math.round(ok*mx/(n||mx));return a[Math.max(0,Math.min(mx,i))];}
+function skorFull(l,to){var ks=subjList(to).filter(function(k){return !!TBL[k];}),t=0;ks.forEach(function(k){var a=l.filter(function(x){return x.subj===k;})[0];t+=a?skorSub(k,a.ok,QZ(to,k).q.length):TBL[k][0];});return ks.length?Math.round(t/ks.length*10)/10:0;}
+function fmtSkor(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',');}
 function subjList(to){return ORDER.filter(function(k){return !!QZ(to,k);});}
 function hasFull(to){return subjList(to).length===ORDER.length;}
 function isLit(k){return !!LIT[k];}
 function fullRuns(to){
   var m={};A.forEach(function(a){if(a.fid&&(!to||(a.to||1)===to)){(m[a.fid]=m[a.fid]||[]).push(a);}});
-  return Object.keys(m).map(function(f){var l=m[f].sort(function(x,y){return ORDER.indexOf(x.subj)-ORDER.indexOf(y.subj);}),to2=l[0].to||1,n=0,ok=0,dur=0;l.forEach(function(a){n+=QZ(to2,a.subj).q.length;ok+=a.ok;dur+=a.dur;});return {fid:f,to:to2,ts:Math.min.apply(null,l.map(function(a){return a.ts;})),l:l,n:n,ok:ok,dur:dur,pct:Math.round(ok/n*100),full:l.length===subjList(to2).length};}).sort(function(a,b){return a.ts-b.ts;});
+  return Object.keys(m).map(function(f){var l=m[f].sort(function(x,y){return ORDER.indexOf(x.subj)-ORDER.indexOf(y.subj);}),to2=l[0].to||1,n=0,ok=0,dur=0;l.forEach(function(a){n+=QZ(to2,a.subj).q.length;ok+=a.ok;dur+=a.dur;});return {fid:f,to:to2,ts:Math.min.apply(null,l.map(function(a){return a.ts;})),l:l,n:n,ok:ok,dur:dur,pct:Math.round(ok/n*100),skor:skorFull(l,to2),full:l.length===subjList(to2).length};}).sort(function(a,b){return a.ts-b.ts;});
 }
 function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}
 function fdate(ts){var d=new Date(ts);return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');}
@@ -1492,10 +1505,10 @@ function renderHome(){
 function fullCard(){
   if(!hasFull(S.to))return '';
   var L=subjList(S.to),tot=0,qn=0;L.forEach(function(k){var z=QZ(S.to,k);tot+=z.minutes;qn+=z.q.length;});
-  var runs=fullRuns(S.to).filter(function(r){return r.full;}),best=runs.length?Math.max.apply(null,runs.map(function(r){return r.pct;})):'–',last=runs.length?runs[runs.length-1]:null;
+  var runs=fullRuns(S.to).filter(function(r){return r.full;}),best=runs.length?fmtSkor(Math.max.apply(null,runs.map(function(r){return r.skor;}))):'–',last=runs.length?runs[runs.length-1]:null;
   var chips=L.map(function(k,i){var z=QZ(S.to,k);return (i===4?'<span class="fc-sep">LITERASI →</span>':'')+'<span class="chip'+(isLit(k)?' pm':'')+'">'+k+' <small>'+String(z.minutes).replace('.',',')+'′</small></span>';}).join('');
   var busy=!!(P||F);
-  return '<section class="fullcard" aria-labelledby="hfull"><div class="fc-head"><span class="stk">Format UTBK</span><h2 id="hfull">TO Full · Tryout '+S.to+'</h2><p>'+L.length+' subtes (TPS dulu, baru Literasi; urutan diacak) · '+qn+' soal · '+String(tot).replace('.',',')+' menit</p></div><div class="fc-body"><div class="fc-order"><span class="fc-sep">TPS →</span>'+chips+'</div><div class="triple"><div><b>'+runs.length+'</b><span>Percobaan</span></div><div><b>'+best+'</b><span>Terbaik</span></div><div><b>'+(last?last.pct:'–')+'</b><span>Terakhir</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue" data-act="fstart" data-to="'+S.to+'"'+(busy?' disabled':'')+'>'+(runs.length?'Ulangi TO Full →':'Mulai TO Full →')+'</button>'+(last?'<button class="btn ghost" data-act="fresult" data-f="'+last.fid+'">Lihat hasil terakhir</button>':'')+'</div></div></section>';
+  return '<section class="fullcard" aria-labelledby="hfull"><div class="fc-head"><span class="stk">Format UTBK</span><h2 id="hfull">TO Full · Tryout '+S.to+'</h2><p>'+L.length+' subtes (TPS dulu, baru Literasi; urutan diacak) · '+qn+' soal · '+String(tot).replace('.',',')+' menit</p></div><div class="fc-body"><div class="fc-order"><span class="fc-sep">TPS →</span>'+chips+'</div><div class="triple"><div><b>'+runs.length+'</b><span>Percobaan</span></div><div><b>'+best+'</b><span>Terbaik</span></div><div><b>'+(last?fmtSkor(last.skor):'–')+'</b><span>Terakhir</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn blue" data-act="fstart" data-to="'+S.to+'"'+(busy?' disabled':'')+'>'+(runs.length?'Ulangi TO Full →':'Mulai TO Full →')+'</button>'+(last?'<button class="btn ghost" data-act="fresult" data-f="'+last.fid+'">Lihat hasil terakhir</button>':'')+'</div></div></section>';
 }
 function renderBreak(){
   topbar();
@@ -1509,9 +1522,9 @@ function renderFinal(){
   if(!r){S.view='home';return render();}
   function grp(title,ks){
     var l=r.l.filter(function(a){return ks.indexOf(a.subj)>=0;});if(!l.length)return '';
-    return '<div class="fgrp">'+title+'</div>'+l.map(function(a){return '<div class="frow"><span class="chip'+(isLit(a.subj)?' pm':'')+'">'+a.subj+'</span><span><span class="t">'+QZ(a.to,a.subj).name+'</span><br><span class="muted" style="font-size:13px;font-weight:700">'+a.ok+' benar · '+a.bad+' salah · '+a.blank+' kosong · '+fmt(a.dur)+'</span></span><span class="sc">'+a.score+'<small>dari 100</small></span><span></span><span><button class="btn ghost sm" data-act="review" data-id="'+a.id+'" data-i="0">Pembahasan</button></span><span></span></div>';}).join('');
+    return '<div class="fgrp">'+title+'</div>'+l.map(function(a){return '<div class="frow"><span class="chip'+(isLit(a.subj)?' pm':'')+'">'+a.subj+'</span><span><span class="t">'+QZ(a.to,a.subj).name+'</span><br><span class="muted" style="font-size:13px;font-weight:700">'+a.ok+' benar · '+a.bad+' salah · '+a.blank+' kosong · '+fmt(a.dur)+'</span></span><span class="sc">'+fmtSkor(skorSub(a.subj,a.ok,QZ(a.to,a.subj).q.length))+'<small>skor perkiraan</small></span><span></span><span><button class="btn ghost sm" data-act="review" data-id="'+a.id+'" data-i="0">Pembahasan</button></span><span></span></div>';}).join('');
   }
-  $('#app').innerHTML='<div class="wrap"><div class="result"><div class="score" role="img" aria-label="Skor total '+r.pct+'"><b>'+r.pct+'</b><span>dari 100</span><div class="stamp">FULL</div></div><div><span class="stk">Hasil TO Full · TO'+r.to+' · '+fdate(r.ts)+'</span><h1>'+mood(r.pct)+'</h1><div class="rtiles"><div class="rtile g"><b>'+r.ok+'</b><span>Benar dari '+r.n+'</span></div><div class="rtile"><b>'+r.l.length+'/'+subjList(r.to).length+'</b><span>Subtes dikerjakan</span></div><div class="rtile"><b class="mono">'+fmt(r.dur)+'</b><span>Waktu terpakai</span></div></div></div></div>'+grp('Tes Potensi Skolastik',['PU','PPU','PBM','PK'])+grp('Literasi & Penalaran Matematika',['LBI','LBE','PM'])+'<div class="actions" style="margin:24px 0 40px"><button class="btn" data-act="home">Beranda</button><button class="btn ghost" data-act="history">Riwayat</button></div></div>';
+  $('#app').innerHTML='<div class="wrap"><div class="result"><div class="score" role="img" aria-label="Perkiraan skor UTBK '+fmtSkor(r.skor)+'"><b style="font-size:clamp(40px,11vw,64px)">'+fmtSkor(r.skor)+'</b><span>perkiraan skor UTBK</span><div class="stamp">FULL</div></div><div><span class="stk">Hasil TO Full · TO'+r.to+' · '+fdate(r.ts)+'</span><h1>'+mood(r.pct)+'</h1><div class="rtiles"><div class="rtile g"><b>'+r.ok+'</b><span>Benar dari '+r.n+'</span></div><div class="rtile"><b>'+r.l.length+'/'+subjList(r.to).length+'</b><span>Subtes dikerjakan</span></div><div class="rtile"><b class="mono">'+fmt(r.dur)+'</b><span>Waktu terpakai</span></div></div><p class="muted" style="margin-top:14px;font-size:13px;line-height:1.5">Skor adalah rata-rata perkiraan 7 subtes (subtes yang tidak dikerjakan dihitung 0 benar). Angka ini estimasi pribadi berdasarkan statistik UTBK 2026 dengan asumsi linear, bukan konversi resmi SNPMB. Penilaian UTBK sebenarnya memakai sistem IRT. Gunakan sebagai referensi evaluasi TO, bukan patokan skor pasti.</p></div></div>'+grp('Tes Potensi Skolastik',['PU','PPU','PBM','PK'])+grp('Literasi & Penalaran Matematika',['LBI','LBE','PM'])+'<div class="actions" style="margin:24px 0 40px"><button class="btn" data-act="home">Beranda</button><button class="btn ghost" data-act="history">Riwayat</button></div></div>';
 }
 function opts(q,v,mode){
   var h='';
@@ -1607,7 +1620,7 @@ function chart(list){
 }
 function fullHist(){
   var rs=fullRuns().filter(function(r){return S.tf==='all'||String(r.to)===S.tf;});if(!rs.length||(S.hf!=='all'))return '';
-  return '<div class="panel"><h2>TO Full</h2>'+rs.slice().reverse().map(function(r,i){return '<button class="hitem" style="margin-bottom:10px" data-act="fresult" data-f="'+r.fid+'"><span class="chip">FULL · TO'+r.to+'</span><span><span class="t">TO Full ke-'+(rs.length-i)+(r.full?'':' (belum lengkap)')+'</span><br><span class="s">'+fdate(r.ts)+' · '+r.ok+'/'+r.n+' benar · '+fmt(r.dur)+'</span></span><span class="sc">'+r.pct+'<small>dari 100</small></span></button>';}).join('')+'</div>';
+  return '<div class="panel"><h2>TO Full</h2>'+rs.slice().reverse().map(function(r,i){return '<button class="hitem" style="margin-bottom:10px" data-act="fresult" data-f="'+r.fid+'"><span class="chip">FULL · TO'+r.to+'</span><span><span class="t">TO Full ke-'+(rs.length-i)+(r.full?'':' (belum lengkap)')+'</span><br><span class="s">'+fdate(r.ts)+' · '+r.ok+'/'+r.n+' benar · '+fmt(r.dur)+'</span></span><span class="sc">'+fmtSkor(r.skor)+'<small>skor perkiraan</small></span></button>';}).join('')+'</div>';
 }
 function renderHistory(){
   topbar();
