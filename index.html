@@ -4945,7 +4945,7 @@ html[data-dock="pc"] #app,html[data-dock="pc"] #topbar{zoom:var(--pcz)}
 html[data-dock="pc"] .wrap{max-width:1240px;padding-left:max(30px,env(safe-area-inset-left,0px));padding-right:max(30px,env(safe-area-inset-right,0px))}
 html[data-dock="pc"] .exam{grid-template-columns:minmax(0,1fr) 340px;gap:30px}
 html[data-dock="pc"] .navp{top:calc(env(safe-area-inset-top,0px) + 90px)}
-html[data-dock="pc"] #layer .dialog{zoom:var(--pcz)}
+html[data-dock="pc"] #layer .dialog{zoom:var(--pcz);max-height:calc(90vh / var(--pcz))!important;overflow:auto}
 html[data-dock="pc"] .exam .qcard::after{content:"⌨  A–E pilih jawaban  ·  ← → pindah soal  ·  F tandai ragu";display:block;margin-top:14px;font:600 12px/1.4 system-ui,sans-serif;opacity:.55;text-align:center}
 html[data-dock="pc"] #cair-dock .cd-lensa{display:none}
 html[data-dock="pc"] #cair-dock .cd-isi{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible}
