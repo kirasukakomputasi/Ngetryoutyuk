@@ -1423,7 +1423,7 @@ applySkin(curSkin().id);
 function skinModal(){
   var c=curSkin().id;
   function card(x){return '<button class="sk" data-act="skin" data-v="'+x.id+'" aria-pressed="'+(x.id===c)+'"><div class="pv" style="background:'+(x.bg||x.c[0])+'"><b>'+x.e+'</b><i style="background:'+x.c[1]+'"></i><i style="background:'+x.c[2]+'"></i><i style="background:'+x.c[3]+'"></i><i style="background:'+x.c[4]+'"></i></div>'+x.n+'</button>';}
-  modal('<h3>Pilih tema 🎨</h3><p>Ganti suasana belajarmu. Pilihan tersimpan di perangkat ini.</p><div class="skh">Efek kaca'+(c==='tlou'||c==='cair'?' · tema ini selalu bening':c==='piksel'?' · tema ini bergaya piksel':c==='fokus'||c==='gelap'?' · tema ini tanpa efek':'')+'</div><div class="gseg" role="group" aria-label="Efek kaca">'+[['off','Padat'],['glass','Kaca'],['liquid','Liquid ✨']].map(function(m){return '<button data-act="glass" data-v="'+m[0]+'" aria-pressed="'+(gmode()===m[0])+'">'+m[1]+'</button>';}).join('')+'</div><button class="gsw" data-act="font" role="switch" aria-checked="'+fontOn()+'"><span class="gt"><b>Font formal ala LaTeX</b><small>Huruf serif seperti buku &amp; soal ujian cetak</small></span><span class="gk"><i></i></span></button><div class="skh">Simpel 🎯</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===4;}).map(card).join('')+'</div><div class="skh">Special Theme ⭐</div><div class="skgrid">'+['cair','natal','piksel'].map(function(id){return card(SKINS.filter(function(x){return x.id===id;})[0]);}).join('')+'</div><div class="skh">Study Theme 📚</div><div class="skgrid">'+card(SKINS.filter(function(x){return x.id==='gramofon';})[0])+'</div><div class="skh">Imut &amp; warna-warni</div><div class="skgrid">'+SKINS.filter(function(x){return !x.g;}).map(card).join('')+'</div><div class="skh">Suasana anime ✨</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===1;}).map(card).join('')+'</div><div class="skh">Sinematik 🎬</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===2;}).map(card).join('')+'</div><div class="actions"><button class="btn" data-act="mclose">Selesai</button></div>');
+  modal('<h3>Pilih tema 🎨</h3><p>Ganti suasana belajarmu. Pilihan tersimpan di perangkat ini.</p><div class="skh">Tampilan perangkat</div><div class="gseg" role="group" aria-label="Tampilan perangkat">'+[['mobile','📱 Mobile'],['pc','🖥️ PC']].map(function(m){return '<button data-act="dockmode" data-v="'+m[0]+'" aria-pressed="'+(window.pcMode&&window.pcMode()===m[0])+'">'+m[1]+'</button>';}).join('')+'</div><p class="muted" style="font-size:12.5px;margin:0 0 4px">PC: layar diperbesar otomatis, dock ala macOS, dan shortcut keyboard saat ujian.</p><div class="skh">Efek kaca'+(c==='tlou'||c==='cair'?' · tema ini selalu bening':c==='piksel'?' · tema ini bergaya piksel':c==='fokus'||c==='gelap'?' · tema ini tanpa efek':'')+'</div><div class="gseg" role="group" aria-label="Efek kaca">'+[['off','Padat'],['glass','Kaca'],['liquid','Liquid ✨']].map(function(m){return '<button data-act="glass" data-v="'+m[0]+'" aria-pressed="'+(gmode()===m[0])+'">'+m[1]+'</button>';}).join('')+'</div><button class="gsw" data-act="font" role="switch" aria-checked="'+fontOn()+'"><span class="gt"><b>Font formal ala LaTeX</b><small>Huruf serif seperti buku &amp; soal ujian cetak</small></span><span class="gk"><i></i></span></button><div class="skh">Simpel 🎯</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===4;}).map(card).join('')+'</div><div class="skh">Special Theme ⭐</div><div class="skgrid">'+['cair','natal','piksel'].map(function(id){return card(SKINS.filter(function(x){return x.id===id;})[0]);}).join('')+'</div><div class="skh">Study Theme 📚</div><div class="skgrid">'+card(SKINS.filter(function(x){return x.id==='gramofon';})[0])+'</div><div class="skh">Imut &amp; warna-warni</div><div class="skgrid">'+SKINS.filter(function(x){return !x.g;}).map(card).join('')+'</div><div class="skh">Suasana anime ✨</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===1;}).map(card).join('')+'</div><div class="skh">Sinematik 🎬</div><div class="skgrid">'+SKINS.filter(function(x){return x.g===2;}).map(card).join('')+'</div><div class="actions"><button class="btn" data-act="mclose">Selesai</button></div>');
   var d=document.querySelector('#layer .dialog');if(d)d.classList.add('skdlg');
 }
 /* ===== Komponen ===== */
@@ -1725,6 +1725,7 @@ document.addEventListener('click',function(e){
     case 'fend':modal('<h3>Akhiri TO Full?</h3><p>Subtes yang sudah dikumpulkan tetap tersimpan. Subtes yang belum dikerjakan dilewati.</p><div class="actions"><button class="btn ghost" data-act="mclose">Lanjut TO Full</button><button class="btn danger" data-act="dofend">Akhiri</button></div>');break;
     case 'dofend':{mclose();var ids=F?Math.max(F.ids.length,(F.pend||[]).length):0,fid=F?F.fid:null;if(F&&F.pend)F.pend.forEach(saveAtt);F=null;lsSet('to_full',null);if(ids){FR={fid:fid};S.view='ffinal';}else S.view='home';render();break;}
     case 'fresult':FR={fid:d.f};S.view='ffinal';render();break;
+    case 'dockmode':if(window.pcSet)window.pcSet(d.v);skinModal();break;
     case 'glass':setUI('glass',d.v==='off'?false:d.v);applyGlass();skinModal();break;
     case 'font':setUI('font',!fontOn());applyGlass();skinModal();break;
     case 'skins':skinModal();shimmerModal();break;
@@ -3368,16 +3369,18 @@ function buatDock(){
   '<div class="cd-kaca"></div><div class="cd-lensa'+(KROM?' bias':'')+'" aria-hidden="true"><div class="cd-perbesar">'+isiMenu(false)+'</div></div><div class="cd-isi">'+isiMenu(true)+'</div>';
  document.body.appendChild(dock);
  dock.addEventListener('pointerdown',function(e){
-  if(e.button>0)return;ukurUlang();G.turun=true;G.geser=false;G.awal=e.clientX;G.tx=posisi(e);G.sorot=terdekat(G.tx);
+  if(pcOn()||e.button>0)return;ukurUlang();G.turun=true;G.geser=false;G.awal=e.clientX;G.tx=posisi(e);G.sorot=terdekat(G.tx);
   try{dock.setPointerCapture(e.pointerId);}catch(x){}jalan();});
  dock.addEventListener('pointermove',function(e){
+  if(pcOn()){if(e.pointerType==='mouse'||e.pointerType==='pen')macAt(e.clientX);return;}
   if(!G.turun)return;if(Math.abs(e.clientX-G.awal)>6)G.geser=true;G.tx=posisi(e);
   var s=terdekat(G.tx);if(s!==G.sorot){G.sorot=s;if(G.geser&&navigator.vibrate)try{navigator.vibrate(4);}catch(x){}}jalan();});
  dock.addEventListener('pointerup',function(e){
-  if(!G.turun)return;G.turun=false;var i=terdekat(posisi(e));G.tx=pusat(i);jalan();
+  if(pcOn()||!G.turun)return;G.turun=false;var i=terdekat(posisi(e));G.tx=pusat(i);jalan();
   clearTimeout(ikutT);ikutT=setTimeout(function(){aktifkan(i);},G.geser?90:170);});
- dock.addEventListener('pointercancel',function(){G.turun=false;sinkron(false);});
- dock.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&e.detail===0){var i=+b.getAttribute('data-i');G.tx=pusat(i);jalan();aktifkan(i);}});
+ dock.addEventListener('pointercancel',function(){if(pcOn()){macReset();return;}G.turun=false;sinkron(false);});
+ dock.addEventListener('pointerleave',function(){if(pcOn())macReset();});
+ dock.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&(e.detail===0||pcOn())){var i=+b.getAttribute('data-i');G.tx=pusat(i);jalan();aktifkan(i);}});
  dock.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
 
@@ -3462,6 +3465,18 @@ function cek(){
   if(window.ResizeObserver){ukur=new ResizeObserver(ukurUlang);ukur.observe(dock);}
  }else if(!j&&dock)lepas();
 }
+function pcOn(){return root.getAttribute('data-dock')==='pc';}
+function macAt(cx){
+ if(!dock)return;var r=dock.getBoundingClientRect(),bs=dock.querySelectorAll('.cd-isi button'),n=bs.length;if(!n||!r.width)return;
+ var w=(r.width-10*(r.width/(dock.offsetWidth||r.width)))/n,sg=w*.62;
+ [].forEach.call(bs,function(b,k){
+  var c=r.left+5*(r.width/(dock.offsetWidth||r.width))+(k+.5)*w,d=cx-c,s=1+.85*Math.exp(-(d*d)/(2*sg*sg));
+  b.classList.add('mk-live');b.style.setProperty('--mk',s.toFixed(3));b.style.setProperty('--ml',((s-1)*16).toFixed(2));b.style.setProperty('--mz',Math.round(s*100));});
+}
+function macReset(){
+ if(!dock)return;[].forEach.call(dock.querySelectorAll('.cd-isi button'),function(b){b.classList.remove('mk-live');b.style.removeProperty('--mk');b.style.removeProperty('--ml');b.style.removeProperty('--mz');});
+}
+window.pcDockReset=function(){macReset();if(dock){G.lebar=0;ukurUlang();}};
 window.addEventListener('resize',ukurUlang);
 new MutationObserver(cek).observe(root,{attributes:true,attributeFilter:['data-skin']});
 cek();
@@ -4919,6 +4934,47 @@ window.addEventListener('pointermove',function(e){if(lapis&&lastX!==null){drag=M
 function cek(){if(root.getAttribute('data-skin')===ID)nyala();else mati();}
 new MutationObserver(cek).observe(root,{attributes:true,attributeFilter:['data-skin']});
 if(document.body)cek();else document.addEventListener('DOMContentLoaded',cek);
+})();
+</script>
+<style id="pc-css">
+html[data-dock="pc"]{--pcz:1.2}
+html[data-dock="pc"] #app,html[data-dock="pc"] #topbar{zoom:var(--pcz)}
+html[data-dock="pc"] .wrap{max-width:1240px;padding-left:max(30px,env(safe-area-inset-left,0px));padding-right:max(30px,env(safe-area-inset-right,0px))}
+html[data-dock="pc"] .exam{grid-template-columns:minmax(0,1fr) 340px;gap:30px}
+html[data-dock="pc"] .navp{top:calc(env(safe-area-inset-top,0px) + 90px)}
+html[data-dock="pc"] #layer .dialog{zoom:var(--pcz)}
+html[data-dock="pc"] .exam .qcard::after{content:"⌨  A–E pilih jawaban  ·  ← → pindah soal  ·  F tandai ragu";display:block;margin-top:14px;font:600 12px/1.4 system-ui,sans-serif;opacity:.55;text-align:center}
+html[data-dock="pc"] #cair-dock .cd-lensa{display:none}
+html[data-dock="pc"] #cair-dock .cd-isi{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible}
+html[data-dock="pc"] #cair-dock .cd-isi button{position:relative;transform:translateY(calc(var(--ml,0)*-1px)) scale(var(--mk,1));z-index:var(--mz,1);transform-origin:50% 85%;transition:transform .24s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
+html[data-dock="pc"] #cair-dock .cd-isi button.mk-live{transition:transform .05s linear}
+html[data-dock="pc"] #cair-dock .cd-isi button[aria-current="page"]::after{content:"";position:absolute;bottom:-3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ink)}
+html[data-dock="pc"] #cair-dock{overflow:visible}
+@media (min-width:1500px){html[data-dock="pc"] .wrap{max-width:1360px}}
+</style>
+<script id="pc-src">
+(function(){
+var root=document.documentElement;
+function auto(){try{return matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches&&innerWidth>=900?'pc':'mobile';}catch(e){return 'mobile';}}
+function mode(){var v=null;try{v=JSON.parse(localStorage.getItem('to_dock'));}catch(e){}return v==='pc'||v==='mobile'?v:auto();}
+function zoom(){var z=Math.max(1,Math.min(1.45,innerWidth/1100,innerHeight/640));root.style.setProperty('--pcz',z.toFixed(3));}
+function apply(){root.setAttribute('data-dock',mode());zoom();}
+window.pcMode=mode;
+window.pcSet=function(v){try{localStorage.setItem('to_dock',JSON.stringify(v));}catch(e){}apply();if(window.pcDockReset)window.pcDockReset();};
+window.addEventListener('resize',function(){if(mode()==='pc'){zoom();if(window.pcDockReset)window.pcDockReset();}else root.setAttribute('data-dock','mobile');});
+apply();
+function tombol(a){var b=document.querySelector('#app [data-act="'+a+'"]');if(b&&!b.disabled)b.click();}
+document.addEventListener('keydown',function(e){
+ if(mode()!=='pc'||e.ctrlKey||e.metaKey||e.altKey)return;
+ var t=e.target;if(t&&/^(input|textarea|select)$/i.test(t.tagName||'')||t&&t.isContentEditable)return;
+ if(document.querySelector('#layer .dialog')||document.querySelector('#layer .modal'))return;
+ if(!document.querySelector('#app .exam'))return;
+ var k=e.key,opts=document.querySelectorAll('#app .exam [data-act="pick"]');
+ if(/^[a-eA-E1-5]$/.test(k)&&opts.length){var i=isNaN(k)?k.toLowerCase().charCodeAt(0)-97:+k-1;if(opts[i]){e.preventDefault();opts[i].click();}return;}
+ if(k==='ArrowRight'||k==='n'||k==='N'){e.preventDefault();tombol('next');}
+ else if(k==='ArrowLeft'||k==='p'||k==='P'){e.preventDefault();tombol('prev');}
+ else if(k==='f'||k==='F'){e.preventDefault();tombol('flag');}
+});
 })();
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
