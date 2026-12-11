@@ -4353,6 +4353,13 @@ var st={dur:1500,sisa:1500,akhir:0,selesai:false};
 try{var s=JSON.parse(localStorage.getItem(KUNCI));if(s&&s.dur>0)st={dur:+s.dur,sisa:+s.sisa||+s.dur,akhir:+s.akhir||0,selesai:!!s.selesai,pomo:!!s.pomo,fase:s.fase==='i'?'i':'f',ronde:Math.min(4,Math.max(1,+s.ronde||1))};}catch(e){}
 st={dur:1500,sisa:1500,akhir:0,selesai:false};try{localStorage.removeItem(KUNCI);}catch(e){}
 function simpan(){}
+/* timer tab Fokus (to_fk2) dibaca island supaya karakter ikut bergerak saat kamu fokus */
+function fokusTab(){var T=null;try{T=JSON.parse(localStorage.getItem('to_fk2'));}catch(e){}
+ if(!T||typeof T!=='object')return {aktif:false};
+ var pomo=T.mode==='pomo',fase=T.fase==='i'?'i':'f',run=!!T.run,e=(+T.acc||0)+(run?Math.max(0,(Date.now()-(+T.t0||Date.now()))/1000):0);
+ if(!run&&!(e>0))return {aktif:false};
+ var dur=([25,45,60].indexOf(+T.dur)>=0?+T.dur:25)*60,tgt=pomo?(fase==='f'?dur:(+T.ronde>=4?900:300)):0,rehat=pomo&&fase==='i';
+ return {aktif:true,run:run,rehat:rehat,e:e,tampil:pomo?Math.max(0,Math.ceil(tgt-e)):Math.floor(e),maju:rehat?0:Math.min(1,e/(pomo?dur:1500))};}
 function sisa(){return st.akhir?Math.max(0,Math.ceil((st.akhir-Date.now())/1000)):st.sisa;}
 function pomoBaru(){return {dur:1500,sisa:1500,akhir:0,selesai:false,pomo:true,fase:'f',ronde:1};}
 function catatSebagian(){if(st.pomo&&st.fase==='i')return;var el=st.dur-sisa();if(el>=60&&window.FokusLog)FokusLog.catat(el,st.pomo?1:0,0);}
@@ -4604,13 +4611,13 @@ function statistik(){
 function segar(){
  if(!pl)return;var d=new Date(),sp=sapa(d.getHours()),jam=dua(d.getHours())+'.'+dua(d.getMinutes()),s=sisa(),jalan=!!st.akhir;
  if(jalan&&s<=0){if(st.pomo){lanjutPomo();}else{if(window.FokusLog)FokusLog.catat(st.dur,0,1);st.akhir=0;st.sisa=st.dur;st.selesai=true;st.baru=true;simpan();}jalan=!!st.akhir;s=sisa();}
- var rehat=!!st.pomo&&st.fase==='i';
+ var rehat=!!st.pomo&&st.fase==='i',fk=fokusTab();if(fk.aktif)rehat=fk.rehat;
  if(st.baru&&!terhalang()){st.baru=false;bunyi();atur(true);if(skinNow()==='natal')setTimeout(function(){konfeti(pl,40);},350);}
 
  /* tahap karakter mengikuti menit berjalan (bukan langsung api): timer = progres timer; musik saja = progres sejak musik diputar, skala durasi timer */
  var tAktif=jalan||s<st.dur,musik=!!mus.on&&!tAktif;
  if(mus.on){if(!musT0)musT0=Date.now();}else musT0=0;
- var aktif=tAktif||musik,maju=1-s/st.dur,fm=musik?Math.min(1,(Date.now()-musT0)/1000/st.dur):maju,tp=fm<.2?0:fm<.5?1:fm<.8?2:3,anim=jalan||musik;
+ var aktif=tAktif||musik||fk.aktif,maju=1-s/st.dur,fm=fk.aktif?fk.maju:musik?Math.min(1,(Date.now()-musT0)/1000/st.dur):maju,tp=fm<.2?0:fm<.5?1:fm<.8?2:3,anim=fk.aktif?fk.run:(jalan||musik);
  if(pl.getAttribute('data-api')!==String(tp))pl.setAttribute('data-api',tp);
  if(pl.getAttribute('data-kar')!==kar)pl.setAttribute('data-kar',kar);
  KarBelajar.sinkron(KarBelajar.tahap(fm),anim,!!buka&&aktif&&!st.selesai&&!rehat,!buka&&aktif&&!st.selesai&&!rehat);
@@ -4621,7 +4628,7 @@ function segar(){
  pl.classList.toggle('musik',mus.on);pl.classList.toggle('lagu',adaLagu(skinNow()));pl.classList.toggle('saya',saya(skinNow()));
  teks('.pl-ikon',st.selesai?'🎉':rehat&&aktif?'☕':aktif?(anim?(tp>=2?'🔥':'✏️'):'⏸️'):(IKTEMA[skinNow()]||sp[1]));
  var L=infoLagu();if(L){teks('.pl-judul',L.judul);teks('.pl-sub',L.sub);var mb=q('.pl-main');mb.setAttribute('aria-pressed',mus.on);mb.setAttribute('aria-label',mus.on?'Jeda lagu tema':'Putar lagu tema');teks('.pl-pl',mus.on?'❚❚':'▶');}
-teks('.pl-ringkas',st.selesai?'Selesai!':tAktif?menit(s):jam);
+teks('.pl-ringkas',fk.aktif?menit(fk.tampil):st.selesai?'Selesai!':tAktif?menit(s):jam);
  teks('.pl-sapa',sp[0]+(nama()?', '+nama():''));
  teks('.pl-tgl',d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}));
  teks('.pl-jam',jam);teks('.pl-angka',menit(s));
