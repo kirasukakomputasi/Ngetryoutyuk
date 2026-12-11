@@ -1,5 +1,16 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="paksa-hp">(function(){
+/* HP yang memakai "Situs desktop": tampilkan halaman di dalam bingkai selebar HP, lalu diperbesar */
+if(window.top!==window.self)return;
+function lebar(){var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),p=window.matchMedia&&matchMedia('(orientation:portrait)').matches;return p?a:b}
+if(!(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600&&window.innerWidth>lebar()*1.25))return;
+var url=location.href;window.stop();
+document.documentElement.innerHTML='<head><title>'+(document.title||'Tryout')+'</title></head><body style="margin:0;overflow:hidden;background:#000"></body>';
+var f=document.createElement('iframe');f.setAttribute('allow','fullscreen; geolocation; screen-wake-lock; clipboard-write; web-share; autoplay');f.setAttribute('allowfullscreen','');
+f.style.cssText='position:fixed;left:0;top:0;border:0;transform-origin:0 0';
+function pas(){var w=lebar(),k=window.innerWidth/w;f.style.width=w+'px';f.style.height=Math.ceil(window.innerHeight/k)+'px';f.style.transform='scale('+k+')'}
+pas();window.addEventListener('resize',pas);f.src=url;document.body.appendChild(f);
+})();</script>
 <title>Lock In Yuk</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14102b"><link rel="apple-touch-icon" href="ikon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lock In Yuk">
 <meta name="claude:viewport-fit-sides" content="cover">
