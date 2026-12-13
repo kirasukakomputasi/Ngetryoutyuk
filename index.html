@@ -3695,6 +3695,7 @@ html:root #pulau.rehat.aktif:not(.selesai) .pl-ikon{display:inline!important}
 #pulau .pl-npt b{font-size:11.5px;font-weight:700;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pulau .pl-npt small{font-size:9.5px;opacity:.6;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pulau.np:not(.buka) .pl-ikon{display:none}
+#pulau.sempit .pl-npt small{display:none}#pulau.sempit .pl-npt b{max-width:56px}#pulau.sempit .pl-kecil{gap:6px;padding:0 8px}#pulau.sempit .pl-np{max-width:90px}
 #pulau .pl-sp-lepas{align-self:flex-start;border:0;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer}
 #pulau .pl-sp-lepas[hidden]{display:none}
 #pulau .pl-sp-cat{font-size:11px;opacity:.65;line-height:1.35}
@@ -3783,6 +3784,16 @@ html:root[data-skin="piksel"] #pulau .pl-cincin .isi{stroke:#FFD23F}
 html:root[data-skin="piksel"] #pulau .pl-eq i,html:root[data-skin="piksel"] #pulau .pl-eq2 i{background:#FFD23F;border-radius:0}
 html:root[data-skin="piksel"] #pulau .pl-main{background:#FFD23F;color:#2b2150}
 
+</style>
+<style id="fk-donut-css">.fk-dtot{font:800 clamp(26px,5vw,34px)/1.1 var(--disp);margin-top:2px;font-variant-numeric:tabular-nums}
+.fk-donut{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap}
+.fk-donut svg{width:clamp(112px,28vw,170px);flex:none;display:block}
+.fk-dl{list-style:none;margin:0;padding:0;flex:1 1 150px;min-width:0;display:grid;gap:10px}
+.fk-dl li{display:flex;align-items:center;gap:10px;min-width:0}
+.fk-dl i{width:12px;height:12px;border-radius:50%;flex:none}
+.fk-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.fk-dn small{display:none}
+.fk-dl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 </style>
 <script id="fkkat-src">
 /* Kategori belajar buatan sendiri (tambah / hapus), dipakai tab Fokus dan Riwayat */
@@ -3909,8 +3920,16 @@ function panelKat(){
  katSync();var a=baca();if(!a.length)return '<div class="panel fkp"><h2>Riwayat belajar per kategori</h2><p class="muted" style="margin:0">Belum ada sesi. Pilih atau buat kategori di tab Fokus, mulai timer, lalu waktunya tercatat di sini.</p></div>';
  var rng=getKR(),H=hitungKat(rng),mx=1,k;for(k in H.m)if(H.m[k]>mx)mx=H.m[k];
  var segs=[['h','Hari ini'],['w','7 hari'],['a','Semua']].map(function(b){return '<button type="button" data-fk="krng" data-v="'+b[0]+'" aria-pressed="'+(rng===b[0])+'">'+b[1]+'</button>';}).join('');
- var rows=KATO.filter(function(x){return H.m[x];}).sort(function(x,y){return H.m[y]-H.m[x];}).map(function(x){return '<div class="fk-kr"><span class="fk-kn"><i style="background:'+KATC[x]+'"></i>'+escK(KATN[x])+(x==='UM'?' <small>tanpa kategori</small>':'')+'</span><div class="fk-kbar"><i style="width:'+Math.max(4,Math.round(H.m[x]/mx*100))+'%;background:'+KATC[x]+'"></i></div><b>'+durTeks(H.m[x])+'</b></div>';}).join('');
- return '<div class="panel fkp"><div class="fk-top"><h2>Belajar per kategori</h2><div class="seg" role="group" aria-label="Rentang kategori">'+segs+'</div></div>'+(rows||'<p class="muted" style="margin:0">Belum ada sesi di rentang ini.</p>')+(rows?'<p class="muted" style="margin:12px 0 0;font-size:13px">Total '+durTeks(H.tot)+' '+NAMA_RNG[rng]+'.</p>':'')+'</div>';
+ var lst=KATO.filter(function(x){return H.m[x];}).sort(function(x,y){return H.m[y]-H.m[x];});
+ function hm(sec){var m=Math.round(sec/60);return Math.floor(m/60)+':'+(m%60<10?'0':'')+(m%60);}
+ var off=0,arcs='',lab='',rows='';
+ lst.forEach(function(x){var pr=H.m[x]/H.tot*100,pc=Math.round(pr);
+  arcs+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+KATC[x]+'" stroke-width="7" pathLength="100" stroke-dasharray="'+Math.max(0,pr-(lst.length>1?.6:0)).toFixed(2)+' '+(100-Math.max(0,pr-(lst.length>1?.6:0))).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"/>';
+  if(pr>=8){var ang=(off+pr/2)/100*2*Math.PI-Math.PI/2;lab+='<text x="'+(21+15.9155*Math.cos(ang)).toFixed(2)+'" y="'+(21+15.9155*Math.sin(ang)+1.3).toFixed(2)+'" text-anchor="middle" font-size="3" font-weight="800" font-family="system-ui,sans-serif" fill="#fff">'+pc+'%</text>';}
+  rows+='<li><i style="background:'+KATC[x]+'"></i><span class="fk-dn">'+escK(KATN[x])+(x==='UM'?' <small>tanpa kategori</small>':'')+'</span><b>'+hm(H.m[x])+' · '+pc+'%</b></li>';
+  off+=pr;});
+ var donut=rows?'<div class="fk-donut"><svg viewBox="0 0 42 42" role="img" aria-label="Diagram waktu belajar per kategori"><g transform="rotate(-90 21 21)">'+arcs+'</g>'+lab+'</svg><ul class="fk-dl">'+rows+'</ul></div>':'';
+ return '<div class="panel fkp"><div class="fk-top"><div><h2>Belajar per kategori</h2>'+(rows?'<div class="fk-dtot">'+durTeks(H.tot)+'</div>':'')+'</div><div class="seg" role="group" aria-label="Rentang kategori">'+segs+'</div></div>'+(donut||'<p class="muted" style="margin:0">Belum ada sesi di rentang ini.</p>')+'</div>';
 }
 function panel(){return panelStat()+panelKat()+logPanel();}
 window.fokusPanel=panel;
@@ -4698,7 +4717,9 @@ npAtur();teks('.pl-ringkas',fk.aktif?menit(fk.tampil):st.selesai?'Selesai!':tAkt
 function skala(){return parseFloat(root.style.getPropertyValue('--cair-k'))||1;}
 function ukur(){
  if(!pl)return;var k=skala(),kecil=(pl.classList.contains('aktif')||st.selesai?142:118)+(mus.on||spOn?24:0)+(pl.classList.contains('np')?118:0),merek=document.querySelector('#topbar .brand');
- var kanan=!!merek&&merek.getBoundingClientRect().right+8>innerWidth/2-kecil*k/2;
+ var kanan=!!merek&&merek.getBoundingClientRect().right+8>innerWidth/2-kecil*k/2,sempit=false;
+ if(kanan&&!buka){var av=innerWidth-2*(merek.getBoundingClientRect().right+6);if(av>=170){sempit=true;kanan=false;kecil=Math.min(kecil,av/k);}}
+ pl.classList.toggle('sempit',sempit);
  pl.classList.toggle('kanan',kanan);pl.classList.toggle('buka',buka);
  var lebar=buka?Math.min(344,(innerWidth-24)/k):kecil;
  pl.style.width=lebar+'px';q('.pl-besar').style.width=lebar+'px';
@@ -5254,9 +5275,10 @@ document.addEventListener('keydown',function(e){
 .fk-ring .fk-trk{stroke:color-mix(in srgb,var(--ink) 16%,transparent)}
 .fk-ring #fk2ring{transition:stroke-dashoffset .6s linear}
 .fk-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(17px,1.7vw,21px) var(--mono);font-variant-numeric:tabular-nums}
-.fk-me{min-width:0;display:grid;gap:4px}
+.fk-me{flex:1 1 0;min-width:0;display:grid;gap:4px;container-type:inline-size}
 .fk-me small{opacity:.72;font-size:14px}
-.fk-big{font:800 clamp(34px,4.6vw,58px)/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fk-big{font:800 clamp(24px,4.6vw,58px)/1.05 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+@supports (font-size:1cqw){.fk-big{font-size:clamp(24px,min(4.6vw,15.5cqw),58px)}}
 .fk2-timer .fk2-ctl{grid-template-columns:1fr 1fr}
 .fk2-timer .fk2-ctl .btn{min-height:54px;font-size:18px}
 .fk-opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
