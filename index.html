@@ -3679,6 +3679,25 @@ html:root #pulau.rehat.aktif:not(.selesai) .pl-ikon{display:inline!important}
 @media (prefers-reduced-motion:reduce){#pulau .kb-rehat span{animation:none}}
 /* ===== lagu sendiri ===== */
 #pulau .pl-besar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#pulau .pl-besar::-webkit-scrollbar{display:none}
+#pulau .pl-spot{display:flex;flex-direction:column;gap:8px;text-align:left}
+#pulau .pl-spt{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:13px;font-weight:700;color:#fff;border:0;background:rgba(255,255,255,.1);border-radius:999px;padding:9px 14px;cursor:pointer;margin:0}
+#pulau .pl-spt span{flex:1;text-align:left}#pulau .pl-spt i{font-style:normal;opacity:.7;transition:transform .2s}#pulau .pl-spt[aria-expanded="true"] i{transform:rotate(180deg)}
+#pulau .pl-sp-isi{display:flex;flex-direction:column;gap:8px}#pulau .pl-sp-isi[hidden]{display:none}
+#pulau .pl-sp-baris{display:flex;gap:6px}
+#pulau .pl-sp-in{flex:1;min-width:0;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:0 10px;font:inherit;font-size:13px}
+#pulau .pl-sp-in::placeholder{color:rgba(255,255,255,.55)}
+#pulau .pl-sp-go{height:36px;padding:0 14px;border-radius:12px;border:0;background:#1DB954;color:#04140a;font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin:0}
+#pulau .pl-sp-fr:empty{display:none}
+#pulau .pl-np{display:none;align-items:center;gap:7px;min-width:0;max-width:128px}
+#pulau.np .pl-np{display:flex}
+#pulau .pl-cov{width:26px;height:26px;border-radius:7px;flex:none;background:#2a3a31 center/cover no-repeat;display:grid;place-items:center;font-size:14px;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#pulau .pl-npt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.1;text-align:left}
+#pulau .pl-npt b{font-size:11.5px;font-weight:700;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pulau .pl-npt small{font-size:9.5px;opacity:.6;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pulau.np:not(.buka) .pl-ikon{display:none}
+#pulau .pl-sp-lepas{align-self:flex-start;border:0;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:11px;padding:5px 10px;border-radius:999px;cursor:pointer}
+#pulau .pl-sp-lepas[hidden]{display:none}
+#pulau .pl-sp-cat{font-size:11px;opacity:.65;line-height:1.35}
 #pulau .pl-saya{display:none;flex-direction:column;gap:10px;text-align:left}
 #pulau.saya .pl-saya{display:flex}
 #pulau .pl-daftar{display:flex;flex-wrap:wrap;gap:6px}
@@ -4660,10 +4679,10 @@ function segar(){
  pl.classList.toggle('pomo',!!st.pomo);pl.classList.toggle('rehat',rehat);
  pl.classList.toggle('jalan',anim);pl.classList.toggle('aktif',aktif);pl.classList.toggle('selesai',st.selesai);
  if(mus.on&&(root.classList.contains('pk-main-buka')||document.querySelector('.exam')||!adaLagu(skinNow())))henti();
- pl.classList.toggle('musik',mus.on);pl.classList.toggle('lagu',adaLagu(skinNow()));pl.classList.toggle('saya',saya(skinNow()));
+ pl.classList.toggle('musik',mus.on||spOn);pl.classList.toggle('lagu',adaLagu(skinNow()));pl.classList.toggle('saya',saya(skinNow()));
  teks('.pl-ikon',st.selesai?'🎉':rehat&&aktif?'☕':aktif?(anim?(tp>=2?'🔥':'✏️'):'⏸️'):(IKTEMA[skinNow()]||sp[1]));
  var L=infoLagu();if(L){teks('.pl-judul',L.judul);teks('.pl-sub',L.sub);var mb=q('.pl-main');mb.setAttribute('aria-pressed',mus.on);mb.setAttribute('aria-label',mus.on?'Jeda lagu tema':'Putar lagu tema');teks('.pl-pl',mus.on?'❚❚':'▶');}
-teks('.pl-ringkas',fk.aktif?menit(fk.tampil):st.selesai?'Selesai!':tAktif?menit(s):jam);
+npAtur();teks('.pl-ringkas',fk.aktif?menit(fk.tampil):st.selesai?'Selesai!':tAktif?menit(s):jam);
  teks('.pl-sapa',sp[0]+(nama()?', '+nama():''));
  teks('.pl-tgl',d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}));
  teks('.pl-jam',jam);teks('.pl-angka',menit(s));
@@ -4678,7 +4697,7 @@ teks('.pl-ringkas',fk.aktif?menit(fk.tampil):st.selesai?'Selesai!':tAktif?menit(
 }
 function skala(){return parseFloat(root.style.getPropertyValue('--cair-k'))||1;}
 function ukur(){
- if(!pl)return;var k=skala(),kecil=(pl.classList.contains('aktif')||st.selesai?142:118)+(mus.on?24:0),merek=document.querySelector('#topbar .brand');
+ if(!pl)return;var k=skala(),kecil=(pl.classList.contains('aktif')||st.selesai?142:118)+(mus.on||spOn?24:0)+(pl.classList.contains('np')?118:0),merek=document.querySelector('#topbar .brand');
  var kanan=!!merek&&merek.getBoundingClientRect().right+8>innerWidth/2-kecil*k/2;
  pl.classList.toggle('kanan',kanan);pl.classList.toggle('buka',buka);
  var lebar=buka?Math.min(344,(innerWidth-24)/k):kecil;
@@ -4694,7 +4713,7 @@ function pasang(){
  pl=document.createElement('section');pl.id='pulau';pl.setAttribute('aria-label','Dynamic Island');pl.setAttribute('data-lenis-prevent','');
  var cincin='<svg class="pl-cincin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" pathLength="100"/><circle class="isi" cx="18" cy="18" r="15.9" pathLength="100"/></svg>';
  var hias='<div class="pl-hias" aria-hidden="true"><div class="pl-lampu">'+new Array(11).join('<i></i>')+'</div><div class="pl-salju">'+Array.apply(null,Array(16)).map(function(_,i){return '<i style="left:'+((i*37+9)%97)+'%;--d:'+(4+(i*13)%5)+'s;--w:'+(-(i*7)%9)+'s;--u:'+(3+(i*5)%4)+'px;--g:'+((i%2?1:-1)*(6+i%5*3))+'px"></i>';}).join('')+'</div><b class="kl k1">✦</b><b class="kl k2">✦</b><b class="kl k3">✧</b></div>';
- pl.innerHTML=hias+'<button type="button" class="pl-kecil" aria-expanded="false" aria-label="Buka Dynamic Island: jam dan lagu"><span class="pl-ikon"></span><span class="pl-mini kb-mini" aria-hidden="true"></span><span class="pl-ringkas"></span><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'+cincin+'</button>'+
+ pl.innerHTML=hias+'<button type="button" class="pl-kecil" aria-expanded="false" aria-label="Buka Dynamic Island: jam dan lagu"><span class="pl-np" aria-hidden="true"><span class="pl-cov"></span><span class="pl-npt"><b></b><small></small></span></span><span class="pl-ikon"></span><span class="pl-mini kb-mini" aria-hidden="true"></span><span class="pl-ringkas"></span><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'+cincin+'</button>'+
   '<div class="pl-besar"><div class="pl-kepala"><div><b class="pl-sapa"></b><small class="pl-tgl"></small></div><button type="button" class="pl-tutup" aria-label="Tutup">✕</button></div>'+
   '<div class="pl-belajar" aria-hidden="true"><div class="kb-wrap"></div><div class="kb-rehat"><span>☕</span><b>Waktunya istirahat</b></div></div>'+
   '<div class="pl-lagu"><span class="pl-not" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♬</i></span><span class="pl-kereta" aria-hidden="true">🛷</span><button type="button" class="pl-main" aria-pressed="false" aria-label="Putar lagu tema"><span class="pl-pl">▶</span></button><div class="pl-jd"><b class="pl-judul"></b><small class="pl-sub"></small></div><span class="pl-eq2" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>'+
@@ -4702,15 +4721,18 @@ function pasang(){
   '<div class="pl-kontrol"><div class="pl-seek"><span class="pl-t1">0:00</span><input type="range" class="pl-geser" min="0" max="1000" value="0" aria-label="Posisi lagu"><span class="pl-t2">0:00</span></div>'+
   '<div class="pl-kec"><label for="pl-rate">Kecepatan <b class="pl-kv"></b></label><input type="range" id="pl-rate" class="pl-rate" min="50" max="125" step="5" value="85"></div>'+
   '<div class="pl-sakelar"><button type="button" class="pl-sw pl-nada" aria-pressed="true">Nada ikut turun</button><button type="button" class="pl-sw pl-reverb" aria-pressed="false">Reverb</button></div></div>'+
+  '<div class="pl-spot"><button type="button" class="pl-spt" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M6.5 9.2c3.6-1 7.6-.7 10.9 1.1M7 12.4c3-.8 6.3-.5 9 1M7.6 15.5c2.4-.6 5-.4 7.2.8" stroke="#0b0b0b" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>Spotify</span><i aria-hidden="true">▾</i></button><div class="pl-sp-isi" hidden><div class="pl-sp-baris"><input type="text" class="pl-sp-in" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Tempel link Spotify (lagu, album, playlist)" aria-label="Link Spotify"><button type="button" class="pl-sp-go">Putar</button></div><div class="pl-sp-fr"></div><button type="button" class="pl-sp-lepas" hidden>Lepas lagu Spotify</button><small class="pl-sp-cat">Butuh internet. Login Spotify di browser ini untuk lagu penuh, kalau belum hanya cuplikan 30 detik.</small></div></div>'+
   '</div></div>';
  document.body.appendChild(pl);buka=false;pl.setAttribute('data-kar',kar);KarBelajar.pasang(q('.kb-wrap'),q('.kb-mini'),kar);
  pl.addEventListener('change',function(e){if(e.target.classList.contains('pl-file')){tambahFile(e.target.files);e.target.value='';}});
+ pl.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList.contains('pl-sp-in')){e.preventDefault();var g=q('.pl-sp-go');if(g)spotKlik(g);}});
  pl.addEventListener('input',function(e){var t=e.target;
   if(t.classList.contains('pl-rate')){SET.k=Math.max(.5,Math.min(1.25,+t.value/100));simpanSet();terapkanSet();var kv=q('.pl-kv');if(kv)kv.textContent=SET.k.toFixed(2)+'x';segar();}
   else if(t.classList.contains('pl-geser')&&lagu.el&&lagu.el.duration){lagu.el.currentTime=+t.value/1000*lagu.el.duration;}});
  renderDaftar();muatLib();
  pl.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('pl-spt')||b.classList.contains('pl-sp-go')){spotKlik(b);return;}
   if(b.classList.contains('pl-main')){if(mus.on){henti();}else mulaiPilihan();segar();return;}
   if(b.hasAttribute('data-del')){hapusLagu(+b.getAttribute('data-del'));return;}
   if(b.classList.contains('pl-chip')){var v=b.getAttribute('data-id');simpanPilihan(v==='b'?'b':+v);renderDaftar();mulaiPilihan();segar();return;}
@@ -4732,6 +4754,46 @@ window.bukaPulau=function(){if(pl){atur(true);q('.pl-tutup').focus({preventScrol
 document.addEventListener('pointerdown',function(e){if(pl&&buka&&!pl.contains(e.target))atur(false);},true);
 window.addEventListener('keydown',function(e){if(pl&&buka&&e.key==='Escape'){atur(false);q('.pl-kecil').focus({preventScroll:true});}});
 window.addEventListener('resize',function(){setTimeout(ukur,60);});
+var spOn=false,spInfo=null;
+function spotInfo(x){
+ spInfo=null;if(!x)return;
+ var kunci=x.t+':'+x.id;
+ if(x.judul){spInfo={k:kunci,judul:x.judul,thumb:x.thumb||''};return;}
+ try{fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+x.t+'/'+x.id)).then(function(r){return r.json();}).then(function(j){
+  spInfo={k:kunci,judul:j.title||'Spotify',thumb:j.thumbnail_url||''};
+  try{var sv=JSON.parse(localStorage.getItem('to_spotify'));if(sv&&sv.id===x.id){sv.judul=spInfo.judul;sv.thumb=spInfo.thumb;localStorage.setItem('to_spotify',JSON.stringify(sv));}}catch(e){}
+  segar();}).catch(function(){spInfo={k:kunci,judul:'Spotify',thumb:''};segar();});}catch(e){spInfo={k:kunci,judul:'Spotify',thumb:''};}
+}
+window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME'&&pl&&pl.contains(a)){spOn=true;segar();}},60);});
+function npAtur(){
+ if(!pl)return;var cov=q('.pl-cov'),jd=q('.pl-npt b'),sb=q('.pl-npt small'),n=null;
+ if(spOn&&spInfo)n={judul:spInfo.judul,sub:'Spotify',thumb:spInfo.thumb};
+ else if(mus.on){var L=infoLagu();if(L)n={judul:L.judul,sub:L.sub,emo:IKTEMA[skinNow()]||'🎵'};}
+ pl.classList.toggle('np',!!n);if(!n)return;
+ jd.textContent=n.judul;sb.textContent=n.sub;
+ if(n.thumb){var u='url("'+String(n.thumb).replace(/"/g,'%22')+'")';if(cov.style.backgroundImage!==u)cov.style.backgroundImage=u;cov.textContent='';}
+ else{cov.style.backgroundImage='linear-gradient(135deg,#3a6b50,#1f3a2c)';cov.textContent=n.emo||'🎵';}
+}
+function spotParse(u){
+ u=String(u||'').trim();var m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,30})/)||u.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{10,30})$/);
+ return m?{t:m[1],id:m[2]}:null;
+}
+function spotMuat(x){
+ var f=q('.pl-sp-fr');if(!f)return;f.textContent='';var lb=q('.pl-sp-lepas');if(lb)lb.hidden=!x;if(!x)return;
+ var i=document.createElement('iframe');i.src='https://open.spotify.com/embed/'+x.t+'/'+x.id+'?utm_source=generator&theme=0';i.title='Pemutar Spotify';i.width='100%';i.height='152';i.setAttribute('frameborder','0');i.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');i.loading='lazy';i.style.cssText='border:0;border-radius:12px;display:block';
+ f.appendChild(i);
+}
+function spotKlik(b){
+ if(b.classList.contains('pl-sp-lepas')){try{localStorage.removeItem('to_spotify');}catch(e){}spotMuat(null);spOn=false;spInfo=null;b.hidden=true;segar();return;}
+ var isi=q('.pl-sp-isi'),t=q('.pl-spt'),inp=q('.pl-sp-in');
+ if(b.classList.contains('pl-spt')){var o=isi.hidden;isi.hidden=!o;t.setAttribute('aria-expanded',String(o));
+  if(o){var sv=null;try{sv=JSON.parse(localStorage.getItem('to_spotify'));}catch(e){}if(sv&&!q('.pl-sp-fr iframe')){spotMuat(sv);spotInfo(sv);}
+   if(typeof ukur==='function')setTimeout(ukur,60);}return;}
+ var x=spotParse(inp.value);
+ if(!x){inp.style.outline='2px solid #ff6b6b';setTimeout(function(){inp.style.outline='';},1400);if(window.toast)toast('Link Spotify tidak dikenali');return;}
+ try{localStorage.setItem('to_spotify',JSON.stringify(x));}catch(e){}
+ spotMuat(x);spOn=false;spotInfo(x);inp.value='';if(window.toast)toast('Spotify siap. Tekan play di pemutar');
+}
 function cek(){
  var sk=skinNow(),mau=['gelap','fokus'].indexOf(sk)<0;
  if(mau&&!pl)pasang();else if(!mau&&pl){henti();clearInterval(detak);pl.remove();pl=null;buka=false;}
