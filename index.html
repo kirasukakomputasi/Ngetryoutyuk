@@ -8335,7 +8335,8 @@ function qr(){var n=25,s=7,h='',x,y,v,ax,ay;
   return '<svg class="uj-qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><rect width="25" height="25" fill="#fff"/><path d="'+h+'" fill="#111"/></svg>';}
 function head(){
   var Z=QZ(P.to,P.subj);
-  $('#topbar').innerHTML='<div class="uj-head"><div class="uj-t"><small>'+(isLit(P.subj)?'Literasi':'Tes Potensi Skolastik')+'</small><b>'+esc(Z.name||P.subj)+'</b></div><div class="uj-n"><small>Nomor Soal</small><b>'+(P.cur+1)+'</b></div><div class="uj-r"><div class="uj-tm"><small>Sisa Waktu</small><div class="timer mono" id="tm" aria-live="off">--:--:--</div></div><button class="uj-calc" data-act="ujcalc" aria-label="Kalkulator" title="Kalkulator">'+CALC+'</button></div></div>';
+  $('#topbar').innerHTML='<div class="uj-head"><div class="uj-t"><small>'+(isLit(P.subj)?'Literasi':'Tes Potensi Skolastik')+'</small><b>'+esc(Z.name||P.subj)+'</b></div><div class="uj-n"><small>Nomor Soal</small><b>'+(P.cur+1)+'</b></div><div class="uj-r"><div class="uj-tm"><small>Sisa Waktu</small><div class="timer mono" id="tm" aria-live="off">--:--:--</div></div>'+(P.subj==='PM'?'<button class="uj-calc" data-act="ujcalc" aria-label="Kalkulator" title="Kalkulator">'+CALC+'</button>':'')+'</div></div>';
+  if(P.subj!=='PM'){var _cp=D.getElementById('ujcalc');if(_cp)_cp.hidden=true;}
 }
 window.ujHead=head;
 window.ujExam=function(){
