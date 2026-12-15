@@ -8281,9 +8281,14 @@ html[data-skin="ujian"][data-dock="pc"] .uj-nb{gap:28px;padding:11px 22px;border
 html[data-skin="ujian"][data-dock="pc"] .uj-nb .ci{width:auto;height:auto;background:none;border-radius:0;color:#fff;font:700 20px/1 Roboto,Arial,sans-serif}
 html[data-skin="ujian"][data-dock="pc"] .uj-nb:disabled{background:#2B6CB8;opacity:.55}
 html[data-skin="ujian"][data-dock="pc"] .uj-nb:disabled .ci{color:#fff}
-html[data-skin="ujian"][data-dock="pc"] .uj-zm{display:inline-flex;gap:6px;margin-left:10px}
+.uj-zm{display:none}
+html[data-skin="ujian"][data-dock="pc"]:has(#app .uj-exam) .uj-zm{position:fixed;right:28px;bottom:132px;z-index:60;display:flex;align-items:center;gap:4px;padding:5px;background:#fff;border:1px solid #C3CBD7;border-radius:10px;box-shadow:0 8px 22px -10px rgba(15,23,42,.4);zoom:1}
+html[data-skin="ujian"][data-dock="pc"]:has(#app .uj-exam) #app,html[data-skin="ujian"][data-dock="pc"]:has(#app .uj-exam) #topbar{zoom:var(--ujpz,1)}
+html[data-skin="ujian"][data-dock="pc"]:has(#app .uj-exam) #layer .dialog{zoom:var(--ujpz,1);max-height:calc(90vh / var(--ujpz,1))!important}
 html[data-skin="ujian"][data-dock="pc"] .uj-zm button{width:38px;height:38px;padding:0;border:1px solid #C3CBD7;border-radius:4px;background:#fff;color:#374151;font:700 20px/1 Roboto,Arial,sans-serif;box-shadow:none;transform:none}
 html[data-skin="ujian"][data-dock="pc"] .uj-zm button:hover{background:#EAF1FC}
+html[data-skin="ujian"][data-dock="pc"] .uj-zm button:disabled{opacity:.4;cursor:default;background:#fff}
+html[data-skin="ujian"][data-dock="pc"] .uj-zm .uj-zp{width:auto;min-width:56px;padding:0 8px;font:700 13px/1 Roboto,Arial,sans-serif}
 
 html[data-skin="ujian"][data-dock="pc"] .uj-side .nb.flag{background:#fff;border-color:#C3CBD7;color:#374151}
 html[data-skin="ujian"][data-dock="pc"] .uj-side .nb.flag.ans{background:#2B6CB8;border-color:#2B6CB8;color:#fff}
@@ -8308,7 +8313,17 @@ function hms(s){s=Math.max(0,Math.round(s));return z2(Math.floor(s/3600))+':'+z2
 function esc(t){return window.amanTeks?amanTeks(t):String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 window.ujOn=on;
 window.ujFmt=function(left,def){return on()?hms(left):def;};
-var ZS=[.85,1,1.15,1.3,1.5],zi=1;
+var ZS=[.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2],ZD=5,zi=ZD;
+function zoomUI(){
+  var el=D.getElementById('uj-zm');
+  if(!el){el=D.createElement('div');el.id='uj-zm';el.className='uj-zm';
+    el.innerHTML='<button data-uz="-" aria-label="Perkecil tampilan" title="Perkecil">\u2212</button><button class="uj-zp" data-uz="0" aria-label="Kembalikan ke 100%" title="Kembalikan ke 100%">100%</button><button data-uz="+" aria-label="Perbesar tampilan" title="Perbesar">+</button>';
+    D.body.appendChild(el);}
+  R.style.setProperty('--ujpz',ZS[zi]);
+  var pr=el.querySelector('.uj-zp'),mn=el.querySelector('[data-uz="-"]'),pl=el.querySelector('[data-uz="+"]');
+  if(pr)pr.textContent=Math.round(ZS[zi]*100)+'%';
+  if(mn)mn.disabled=zi<=0;if(pl)pl.disabled=zi>=ZS.length-1;
+}
 var CALC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
 var PERSON='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11"/><path d="M8 64c0-15 10-24 24-24s24 9 24 24z"/></svg>';
 var LENS='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
@@ -8328,9 +8343,9 @@ window.ujExam=function(){
   head();
   var f=lsGet('to_foto'),nm=(window.PR&&PR.nama)||'',lit=isLit(P.subj);
   var body=qBody(Z,i,v,'exam').replace(/(<div class="ctxlab">[^<(]*?)\s*\([^<]*\)<\/div>/,'$1</div>');
-  $('#app').innerHTML='<div class="exam uj-exam"><aside class="uj-side"><div class="uj-foto">'+(f?'<img src="'+f+'" alt="Foto peserta">':PERSON)+'</div><div class="uj-id">'+(nm?'<span class="uj-nm">'+esc(nm)+'</span>':'')+'<b>'+esc(toKode(P.to))+'</b><span>'+(lit?'Literasi':'Tes Potensi Skolastik')+'</span><span>'+esc(Z.name||P.subj)+'</span></div>'+navGrid(Z,P.ans,P.flags,i,false)+'<button class="uj-fin" data-act="finish">Kumpulkan</button></aside><section class="uj-main"><div class="uj-body">'+body+'</div><div class="uj-nav"><button class="uj-nb" data-act="prev"'+(i===0?' disabled':'')+'><i class="ci">‹</i>Sebelumnya</button>'+(last?'<button class="uj-nb" data-act="finish">Kumpulkan<i class="ci">›</i></button>':'<button class="uj-nb" data-act="next">Selanjutnya<i class="ci">›</i></button>')+'<span class="sp"></span><span class="uj-zm"><button data-uz="-" aria-label="Perkecil teks">−</button><button data-uz="+" aria-label="Perbesar teks">+</button></span></div></section></div>';
+  $('#app').innerHTML='<div class="exam uj-exam"><aside class="uj-side"><div class="uj-foto">'+(f?'<img src="'+f+'" alt="Foto peserta">':PERSON)+'</div><div class="uj-id">'+(nm?'<span class="uj-nm">'+esc(nm)+'</span>':'')+'<b>'+esc(toKode(P.to))+'</b><span>'+(lit?'Literasi':'Tes Potensi Skolastik')+'</span><span>'+esc(Z.name||P.subj)+'</span></div>'+navGrid(Z,P.ans,P.flags,i,false)+'<button class="uj-fin" data-act="finish">Kumpulkan</button></aside><section class="uj-main"><div class="uj-body">'+body+'</div><div class="uj-nav"><button class="uj-nb" data-act="prev"'+(i===0?' disabled':'')+'><i class="ci">‹</i>Sebelumnya</button>'+(last?'<button class="uj-nb" data-act="finish">Kumpulkan<i class="ci">›</i></button>':'<button class="uj-nb" data-act="next">Selanjutnya<i class="ci">›</i></button>')+'<span class="sp"></span></div></section></div>';
   var box=D.querySelector('.uj-body .opts,.uj-body .numwrap,.uj-body .tf');if(box)box.insertAdjacentHTML('beforeend',qr());
-  R.style.setProperty('--ujz',ZS[zi]);
+  zoomUI();
   tickNow();
 };
 /* ---- kalkulator ---- */
@@ -8371,7 +8386,7 @@ function build(){
 D.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-act="ujcalc"],[data-ujk],[data-uz]'):null;if(!t)return;
   if(t.hasAttribute('data-ujk')){press(t.getAttribute('data-ujk'));return;}
-  if(t.hasAttribute('data-uz')){zi=Math.max(0,Math.min(ZS.length-1,zi+(t.getAttribute('data-uz')==='+'?1:-1)));R.style.setProperty('--ujz',ZS[zi]);return;}
+  if(t.hasAttribute('data-uz')){var u=t.getAttribute('data-uz');zi=u==='0'?ZD:Math.max(0,Math.min(ZS.length-1,zi+(u==='+'?1:-1)));zoomUI();return;}
   build();cp.hidden=!cp.hidden;paint();
 });
 D.addEventListener('keydown',function(e){
