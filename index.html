@@ -8451,6 +8451,8 @@ if(S.view==='exam'&&P&&on())render();
 .penfab.on,.penfab.pfab2.on{background:#111;color:#fff;border-color:#111;outline:0;box-shadow:0 0 0 3px #fff,0 6px 16px -6px rgba(0,0,0,.6)}
 html[data-skin="ujian"][data-dock="pc"] #kfab,html[data-skin="ujian"][data-dock="pc"] #kpan{display:none!important}
 #app.pen-host{min-height:calc(100vh - 76px)}
+.penbar{flex-wrap:wrap;justify-content:center;overflow:visible;border-radius:28px;width:max-content}
+@media (max-width:700px){.penbar button{width:38px;height:38px}.penbar .pb-grip{width:18px}.penbar .pb-sep:not(.pb-br){display:none}.penbar .pb-br{flex:0 0 100%;height:0;margin:0;background:none}}
 </style>
 <script id="pen-src">
 /* ===== Pen + Kertas coretan ngambang di Pembahasan ===== */
@@ -8564,7 +8566,7 @@ function ensureUI(){
   bar=D.createElement('div');bar.id='penbar';bar.className='penbar';bar.hidden=true;
   bar.innerHTML='<span class="pb-grip" data-pg title="Geser">⣿</span><button data-pt="pen" aria-label="Pena" title="Pena">'+svg('pen')+'</button><button data-pt="hl" aria-label="Stabilo" title="Stabilo">'+svg('hl')+'</button><button data-pt="er" aria-label="Penghapus" title="Penghapus">'+svg('er')+'</button><i class="pb-sep"></i>'
    +['k','r','b','g'].map(function(c){return '<button class="pb-c" data-pc="'+c+'" aria-label="Warna"><i style="background:'+PAL[c]+'"></i></button>';}).join('')
-   +'<i class="pb-sep"></i><button data-pa="undo" aria-label="Urungkan" title="Urungkan">'+svg('undo')+'</button><button data-pa="clear" aria-label="Hapus semua" title="Hapus semua coretan">'+svg('trash')+'</button><button data-pa="touch" aria-label="Jari boleh menulis" title="Jari boleh menulis (default: hanya stylus)">'+svg('hand')+'</button><button data-pa="close" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>';
+   +'<i class="pb-sep pb-br"></i><button data-pa="undo" aria-label="Urungkan" title="Urungkan">'+svg('undo')+'</button><button data-pa="clear" aria-label="Hapus semua" title="Hapus semua coretan">'+svg('trash')+'</button><button data-pa="touch" aria-label="Jari boleh menulis" title="Jari boleh menulis (default: hanya stylus)">'+svg('hand')+'</button><button data-pa="close" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>';
   D.body.appendChild(bar);
   fab=D.createElement('button');fab.className='penfab';fab.setAttribute('aria-label','Pena coret-coret');fab.title='Pena coret-coret di soal';fab.innerHTML=svg('pen',24);D.body.appendChild(fab);
   fab.addEventListener('click',function(){setAct(!ACT);});
