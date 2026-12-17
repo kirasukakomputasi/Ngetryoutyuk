@@ -8530,7 +8530,7 @@ html[data-skin="ujian"][data-dock="pc"] #kfab,html[data-skin="ujian"][data-dock=
 <script id="pen-src">
 /* ===== Pen + Kertas coretan ngambang di Pembahasan ===== */
 (function(){
-var D=document,R=D.documentElement,TOOL='pen',COL='k',ACT=false,TOUCH=!!lsGet('pen_touch');
+var D=document,R=D.documentElement,TOOL='pen',COL='k',ACT=false,TOUCH=!!lsGet('pen_touch'),NEAT=lsGet('pen_neat')!==0;
 var PAL={k:'#1F2937',r:'#EF4444',b:'#3B82F6',g:'#22C55E'},WID={pen:2.6,hl:16};
 var IC={
 pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/>',
@@ -8542,20 +8542,21 @@ hand:'<path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
 paper:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
 min:'<path d="M6 12h12"/>',
-sq:'<rect x="5" y="5" width="14" height="14" rx="2"/>'};
+sq:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
+neat:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>'};
 function svg(n,s){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';}
 function ink(){return getComputedStyle(D.body).color||PAL.k;}
 /* ---------- permukaan gambar (dipakai soal & kertas) ---------- */
 function mkSurf(cfg){
-  var cv=cfg.cv,ctx=cv.getContext('2d'),W=1,H=1,dpr=1,strokes=[],ops=[],key='',cur=null,raw=[],erasing=false,ebatch=[],tch=null;
+  var cv=cfg.cv,ctx=cv.getContext('2d'),W=1,H=1,dpr=1,strokes=[],ops=[],key='',cur=null,raw=[],erasing=false,ebatch=[],tch=null,holdT=0,sm=null,lp=null,locked=false;
   function sx(v){return cfg.abs?v*1000+W/2:v*W;}function sy(v){return cfg.abs?v*1000:v*W;}function ux(x){return cfg.abs?(x-W/2)/1000:x/W;}function uy(y){return cfg.abs?y/1000:y/W;}
   function size(){var d=cfg.dims();if(d[0]<20)return;W=d[0];H=d[1];dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';redraw();}
   function colOf(s){var c=s.c;if(c==='k')return s.t==='h'?'#FACC15':cfg.ink();return PAL[c]||c;}
-  function path(s){var p=s.p,n=p.length/2,i;if(!n)return;ctx.beginPath();ctx.moveTo(sx(p[0]),sy(p[1]));if(n===1){ctx.lineTo(sx(p[0])+.01,sy(p[1]));return;}for(i=1;i<n-1;i++){var x1=sx(p[2*i]),y1=sy(p[2*i+1]);ctx.quadraticCurveTo(x1,y1,(x1+sx(p[2*i+2]))/2,(y1+sy(p[2*i+3]))/2);}ctx.lineTo(sx(p[2*n-2]),sy(p[2*n-1]));}
+  function path(s){var p=s.p,n=p.length/2,i;if(!n)return;if(s.k){ctx.beginPath();ctx.moveTo(sx(p[0]),sy(p[1]));for(i=1;i<n;i++)ctx.lineTo(sx(p[2*i]),sy(p[2*i+1]));return;}ctx.beginPath();ctx.moveTo(sx(p[0]),sy(p[1]));if(n===1){ctx.lineTo(sx(p[0])+.01,sy(p[1]));return;}for(i=1;i<n-1;i++){var x1=sx(p[2*i]),y1=sy(p[2*i+1]);ctx.quadraticCurveTo(x1,y1,(x1+sx(p[2*i+2]))/2,(y1+sy(p[2*i+3]))/2);}ctx.lineTo(sx(p[2*n-2]),sy(p[2*n-1]));}
   function drawS(s){path(s);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=s.w;ctx.strokeStyle=colOf(s);ctx.globalAlpha=s.t==='h'?.35:1;ctx.stroke();ctx.globalAlpha=1;}
   function redraw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);strokes.forEach(drawS);if(cur)drawS(cur);}
   function save(){lsSet(key,strokes.length?strokes:null);}
-  function load(k){key=k;strokes=lsGet(k)||[];ops=[];cur=null;erasing=false;tch=null;redraw();}
+  function load(k){key=k;strokes=lsGet(k)||[];ops=[];cur=null;erasing=false;tch=null;locked=false;clearTimeout(holdT);redraw();}
   function dseg(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy);}
   function near(s,q,r){var p=s.p,i;if(p.length<4)return Math.hypot(sx(p[0])-q[0],sy(p[1])-q[1])<=r;for(i=0;i<p.length-2;i+=2){if(dseg(q[0],q[1],sx(p[i]),sy(p[i+1]),sx(p[i+2]),sy(p[i+3]))<=r)return true;}return false;}
   function samp(s){var p=s.p,o=[],i,j,n,ax,ay,bx,by,d;for(i=0;i<p.length-2;i+=2){ax=sx(p[i]);ay=sy(p[i+1]);bx=sx(p[i+2]);by=sy(p[i+3]);d=Math.hypot(bx-ax,by-ay);n=Math.max(1,Math.ceil(d/6));for(j=0;j<n;j++)o.push([ax+(bx-ax)*j/n,ay+(by-ay)*j/n]);}o.push([sx(p[p.length-2]),sy(p[p.length-1])]);return o;}
@@ -8579,6 +8580,44 @@ function mkSurf(cfg){
   function eraseAt(q){var g=strokes.filter(function(s){return near(s,q,14);});if(g.length){removeS(g);ebatch=ebatch.concat(g);redraw();}}
   function undo(){var o=ops.pop();if(!o)return;if(o.a){var k=strokes.indexOf(o.a);if(k>=0)strokes.splice(k,1);}else if(o.r)o.r.forEach(function(s){strokes.push(s);});save();redraw();}
   function clearAll(){if(!strokes.length)return;ops.push({r:strokes.slice()});strokes=[];save();redraw();}
+  function pdist(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(!l)return Math.hypot(p[0]-a[0],p[1]-a[1]);return Math.abs(dy*p[0]-dx*p[1]+b[0]*a[1]-b[1]*a[0])/l;}
+  function dp(p,e){if(p.length<3)return p.slice();var a=p[0],b=p[p.length-1],m=0,dm=0,i;for(i=1;i<p.length-1;i++){var d=pdist(p[i],a,b);if(d>dm){dm=d;m=i;}}if(dm>e){var L=dp(p.slice(0,m+1),e),R=dp(p.slice(m),e);return L.slice(0,-1).concat(R);}return [a,b];}
+  function recog(r){
+    if(r.length<8)return null;
+    var len=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i;
+    for(i=0;i<r.length;i++){if(i)len+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);x0=Math.min(x0,r[i][0]);x1=Math.max(x1,r[i][0]);y0=Math.min(y0,r[i][1]);y1=Math.max(y1,r[i][1]);}
+    var w=x1-x0,h=y1-y0,diag=Math.hypot(w,h);if(len<45||diag<30)return null;
+    var A=r[0],B=r[r.length-1],chord=Math.hypot(B[0]-A[0],B[1]-A[1]);
+    if(chord>=30){
+      var dmax=0;for(i=0;i<r.length;i++){var d=pdist(r[i],A,B);if(d>dmax)dmax=d;}
+      if(dmax<=Math.max(6,.07*chord)){var deg=Math.abs(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI);if(deg<5||deg>175)B=[B[0],A[1]];else if(Math.abs(deg-90)<5)B=[A[0],B[1]];return [A,B];}
+    }
+    if(chord>=.3*Math.max(w,h)+10)return null;
+    var cx=(x0+x1)/2,cy=(y0+y1)/2,a=w/2,b=h/2;
+    if(a<12||b<12)return null;
+    var err=0;for(i=0;i<r.length;i++)err+=Math.abs(Math.sqrt(Math.pow((r[i][0]-cx)/a,2)+Math.pow((r[i][1]-cy)/b,2))-1);err/=r.length;
+    if(err<.12){var rr=Math.abs(a-b)/Math.max(a,b)<.15,ra=rr?(a+b)/2:a,rb=rr?(a+b)/2:b,o=[];for(i=0;i<=64;i++){var t=i/64*2*Math.PI;o.push([cx+ra*Math.cos(t),cy+rb*Math.sin(t)]);}return o;}
+    var m=0,dm=0;for(i=0;i<r.length;i++){var dd=Math.hypot(r[i][0]-A[0],r[i][1]-A[1]);if(dd>dm){dm=dd;m=i;}}
+    var e=Math.max(6,.06*diag),v=dp(r.slice(0,m+1),e).slice(0,-1).concat(dp(r.slice(m),e));
+    if(v.length>1&&Math.hypot(v[v.length-1][0]-v[0][0],v[v.length-1][1]-v[0][1])<.15*diag)v.pop();
+    var c=[v[0]];for(i=1;i<v.length;i++){if(Math.hypot(v[i][0]-c[c.length-1][0],v[i][1]-c[c.length-1][1])>=.12*diag)c.push(v[i]);}
+    if(c.length>1&&Math.hypot(c[c.length-1][0]-c[0][0],c[c.length-1][1]-c[0][1])<.12*diag)c.pop();
+    if(c.length===3)return c.concat([c[0]]);
+    if(c.length===4){
+      var ok=true,ax=true;
+      for(i=0;i<4;i++){var p0=c[(i+3)%4],p1=c[i],p2=c[(i+1)%4],a1=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),a2=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),da=Math.abs(a2-a1)*180/Math.PI;if(da>180)da=360-da;if(Math.abs(da-90)>28)ok=false;var ed=Math.abs(a2*180/Math.PI)%90;if(ed>12&&ed<78)ax=false;}
+      if(ok&&ax)return [[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+      return c.concat([c[0]]);
+    }
+    return null;
+  }
+  function snap(){
+    if(!cur||locked)return;
+    var sh=recog(raw);if(!sh)return;
+    cur.p=[];sh.forEach(function(q){cur.p.push(ux(q[0]),uy(q[1]));});cur.k=1;locked=true;
+    if(navigator.vibrate){try{navigator.vibrate(10);}catch(e){}}
+    redraw();
+  }
   function pos(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
   function tap(x,y){cv.style.pointerEvents='none';var el=D.elementFromPoint(x,y);cv.style.pointerEvents='';if(!el)return;if(/^(input|textarea|select)$/i.test(el.tagName)&&el.focus)el.focus();else if(el.click)el.click();}
   function down(e){
@@ -8589,23 +8628,27 @@ function mkSurf(cfg){
     e.preventDefault();cv.setPointerCapture(e.pointerId);
     var q=pos(e),tl=(e.pointerType==='pen'&&(e.buttons&32))?'er':cfg.tool();
     if(tl==='er'){erasing=e.pointerId;ebatch=[];eraseAt(q);return;}
-    cur={t:tl==='hl'?'h':'p',c:cfg.col(),w:WID[tl],p:[ux(q[0]),uy(q[1])],id:e.pointerId};raw=[q];redraw();
+    cur={t:tl==='hl'?'h':'p',c:cfg.col(),w:WID[tl],p:[ux(q[0]),uy(q[1])],id:e.pointerId};raw=[q];sm=[q[0],q[1]];lp=q;locked=false;clearTimeout(holdT);redraw();
   }
   function move(e){
     if(tch&&e.pointerId===tch.id){var dy=e.clientY-tch.y;if(Math.abs(e.clientY-tch.sy)>8)tch.mv=true;if(tch.mv)cfg.scroll(dy);tch.y=e.clientY;return;}
     if(erasing!==false&&e.pointerId===erasing){eraseAt(pos(e));return;}
-    if(!cur||e.pointerId!==cur.id)return;
-    var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    evs.forEach(function(ev){var q=pos(ev),l=raw[raw.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;raw.push(q);cur.p.push(ux(q[0]),uy(q[1]));});
+    if(!cur||e.pointerId!==cur.id||locked)return;
+    var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],ne=cfg.neat();
+    evs.forEach(function(ev){var q=pos(ev),l=raw[raw.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.8)return;raw.push(q);var al=ne?.5:1;sm=[sm[0]+(q[0]-sm[0])*al,sm[1]+(q[1]-sm[1])*al];cur.p.push(ux(sm[0]),uy(sm[1]));});
+    var lr=raw[raw.length-1];
+    if(ne&&Math.hypot(lr[0]-lp[0],lr[1]-lp[1])>2.5){lp=lr;clearTimeout(holdT);holdT=setTimeout(snap,500);}
     redraw();
   }
   function up(e){
     if(tch&&e.pointerId===tch.id){var t=tch;tch=null;if(!t.mv&&e.type==='pointerup'&&cfg.tap)tap(e.clientX,e.clientY);return;}
     if(erasing!==false&&e.pointerId===erasing){erasing=false;if(ebatch.length){ops.push({r:ebatch});save();}ebatch=[];return;}
     if(!cur||e.pointerId!==cur.id)return;
-    var s=cur;cur=null;
+    clearTimeout(holdT);
+    if(!locked&&cfg.neat()&&raw.length){var fq=raw[raw.length-1];cur.p.push(ux(fq[0]),uy(fq[1]));}
+    var s=cur,wasSnap=locked;cur=null;locked=false;
     if(e.type==='pointercancel'){redraw();return;}
-    if(s.t==='p'&&scribble(raw)){var gone=hit(raw);if(gone.length){removeS(gone);ops.push({r:gone});save();redraw();return;}}
+    if(!wasSnap&&s.t==='p'&&scribble(raw)){var gone=hit(raw);if(gone.length){removeS(gone);ops.push({r:gone});save();redraw();return;}}
     strokes.push(s);ops.push({a:s});save();redraw();
   }
   cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -8619,7 +8662,7 @@ function paintBar(){
   if(!bar)return;
   [].forEach.call(bar.querySelectorAll('[data-pt]'),function(b){b.classList.toggle('on',b.getAttribute('data-pt')===TOOL);});
   [].forEach.call(bar.querySelectorAll('[data-pc]'),function(b){b.classList.toggle('on',b.getAttribute('data-pc')===COL);});
-  var h=bar.querySelector('[data-pa="touch"]');if(h)h.classList.toggle('on',TOUCH);
+  var h=bar.querySelector('[data-pa="touch"]');if(h)h.classList.toggle('on',TOUCH);var nb=bar.querySelector('[data-pa="neat"]');if(nb)nb.classList.toggle('on',NEAT);
   var k=bar.querySelector('[data-pc="k"] i');if(k)k.style.background=ink();
 }
 function clampBar(){if(!bar||bar.hidden)return;var l=parseFloat(bar.style.left)||0,t=parseFloat(bar.style.top)||0;bar.style.left=Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,l))+'px';bar.style.top=Math.max(6,Math.min(innerHeight-bar.offsetHeight-6,t))+'px';}
@@ -8639,7 +8682,7 @@ function ensureUI(){
   bar=D.createElement('div');bar.id='penbar';bar.className='penbar';bar.hidden=true;
   bar.innerHTML='<span class="pb-grip" data-pg title="Geser">⣿</span><button data-pt="pen" aria-label="Pena" title="Pena">'+svg('pen')+'</button><button data-pt="hl" aria-label="Stabilo" title="Stabilo">'+svg('hl')+'</button><button data-pt="er" aria-label="Penghapus" title="Penghapus">'+svg('er')+'</button><i class="pb-sep"></i>'
    +['k','r','b','g'].map(function(c){return '<button class="pb-c" data-pc="'+c+'" aria-label="Warna"><i style="background:'+PAL[c]+'"></i></button>';}).join('')
-   +'<i class="pb-sep pb-br"></i><button data-pa="undo" aria-label="Urungkan" title="Urungkan">'+svg('undo')+'</button><button data-pa="clear" aria-label="Hapus semua" title="Hapus semua coretan">'+svg('trash')+'</button><button data-pa="touch" aria-label="Jari boleh menulis" title="Jari boleh menulis (default: hanya stylus)">'+svg('hand')+'</button><button data-pa="close" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>';
+   +'<i class="pb-sep pb-br"></i><button data-pa="neat" aria-label="Rapikan otomatis" title="Rapikan otomatis: tulisan dihaluskan, tahan pen di ujung garis untuk meluruskan bentuk">'+svg('neat')+'</button><button data-pa="undo" aria-label="Urungkan" title="Urungkan">'+svg('undo')+'</button><button data-pa="clear" aria-label="Hapus semua" title="Hapus semua coretan">'+svg('trash')+'</button><button data-pa="touch" aria-label="Jari boleh menulis" title="Jari boleh menulis (default: hanya stylus)">'+svg('hand')+'</button><button data-pa="close" aria-label="Tutup" title="Tutup">'+svg('x')+'</button>';
   D.body.appendChild(bar);
   fab=D.createElement('button');fab.className='penfab';fab.setAttribute('aria-label','Pena coret-coret');fab.title='Pena coret-coret di soal';fab.innerHTML=svg('pen',24);D.body.appendChild(fab);
   fab.addEventListener('click',function(){setAct(!ACT);});
@@ -8647,7 +8690,7 @@ function ensureUI(){
     var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-pt'))TOOL=b.getAttribute('data-pt');
     else if(b.hasAttribute('data-pc')){COL=b.getAttribute('data-pc');if(TOOL==='er')TOOL='pen';}
-    else{var a=b.getAttribute('data-pa');if(a==='undo'&&cs)cs.undo();else if(a==='clear'&&cs)cs.clear();else if(a==='close')setAct(false);else if(a==='touch'){TOUCH=!TOUCH;lsSet('pen_touch',TOUCH?1:null);}}
+    else{var a=b.getAttribute('data-pa');if(a==='undo'&&cs)cs.undo();else if(a==='clear'&&cs)cs.clear();else if(a==='close')setAct(false);else if(a==='touch'){TOUCH=!TOUCH;lsSet('pen_touch',TOUCH?1:null);}else if(a==='neat'){NEAT=!NEAT;lsSet('pen_neat',NEAT?1:0);if(window.toast)toast(NEAT?'Rapikan otomatis: nyala ✨':'Rapikan otomatis: mati');}}
     paintBar();
   });
   drag(bar.querySelector('[data-pg]'),bar,function(done){clampBar();if(done)lsSet('pen_pos',[parseFloat(bar.style.left),parseFloat(bar.style.top)]);});
@@ -8670,7 +8713,7 @@ function paintPaper(){
   if(!PP)return;
   [].forEach.call(PP.querySelectorAll('[data-qt]'),function(b){b.classList.toggle('on',b.getAttribute('data-qt')===PT);});
   [].forEach.call(PP.querySelectorAll('[data-qc]'),function(b){b.classList.toggle('on',b.getAttribute('data-qc')===PC);});
-  var h=PP.querySelector('[data-qa="touch"]');if(h)h.classList.toggle('on',TOUCH);
+  var h=PP.querySelector('[data-qa="touch"]');if(h)h.classList.toggle('on',TOUCH);var nb=PP.querySelector('[data-qa="neat"]');if(nb)nb.classList.toggle('on',NEAT);
 }
 function setPaper(v){
   POPEN=!!v;lsSet('pp_open',POPEN?1:null);if(!PP)return;
@@ -8683,11 +8726,11 @@ function ensurePaper(){
   PP.innerHTML='<div class="pp-h"><span class="pp-t">Kertas · Soal</span><span class="pp-sp"></span><button data-pp="min" aria-label="Kecilkan">'+svg('min',18)+'</button><button data-pp="x" aria-label="Tutup kertas" title="Tutup">'+svg('x',18)+'</button></div>'
    +'<div class="pp-tb"><button data-qt="pen" title="Pena">'+svg('pen',18)+'</button><button data-qt="hl" title="Stabilo">'+svg('hl',18)+'</button><button data-qt="er" title="Penghapus">'+svg('er',18)+'</button><i class="pp-sep"></i>'
    +['k','r','b','g'].map(function(c){return '<button class="pp-c" data-qc="'+c+'" aria-label="Warna"><i style="background:'+PAL[c]+'"></i></button>';}).join('')
-   +'<i class="pp-sep"></i><button data-qa="undo" title="Urungkan">'+svg('undo',18)+'</button><button data-qa="clear" title="Hapus semua coretan di kertas ini">'+svg('trash',18)+'</button><button data-qa="touch" title="Jari boleh menulis">'+svg('hand',18)+'</button></div>'
+   +'<i class="pp-sep"></i><button data-qa="undo" title="Urungkan">'+svg('undo',18)+'</button><button data-qa="clear" title="Hapus semua coretan di kertas ini">'+svg('trash',18)+'</button><button data-qa="neat" title="Rapikan otomatis">'+svg('neat',18)+'</button><button data-qa="touch" title="Jari boleh menulis">'+svg('hand',18)+'</button></div>'
    +'<div class="pp-b"><canvas class="pp-cv on"></canvas></div><span class="pp-rz" title="Tarik untuk ubah ukuran"></span>';
   D.body.appendChild(PP);
   PB=PP.querySelector('.pp-b');
-  PS=mkSurf({cv:PP.querySelector('.pp-cv'),dims:function(){var w=PB.clientWidth||0;return [w,Math.round(w*1.5)];},tool:function(){return PT;},col:function(){return PC;},ink:function(){return PAL.k;},on:function(){return !PP.hidden&&!PGEO.min;},scroll:function(dy){PB.scrollTop-=dy;},tap:false});
+  PS=mkSurf({cv:PP.querySelector('.pp-cv'),dims:function(){var w=PB.clientWidth||0;return [w,Math.round(w*1.5)];},tool:function(){return PT;},col:function(){return PC;},ink:function(){return PAL.k;},on:function(){return !PP.hidden&&!PGEO.min;},neat:function(){return NEAT;},scroll:function(dy){PB.scrollTop-=dy;},tap:false});
   if(window.ResizeObserver){pro=new ResizeObserver(function(){PS.size();});pro.observe(PB);}
   PFAB=D.createElement('button');PFAB.className='penfab pfab2';PFAB.setAttribute('aria-label','Kertas coretan');PFAB.title='Kertas coretan (tiap soal punya sendiri)';PFAB.innerHTML=svg('paper',24);D.body.appendChild(PFAB);
   PFAB.addEventListener('click',function(){setPaper(!POPEN);});
@@ -8695,7 +8738,7 @@ function ensurePaper(){
     var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-qt'))PT=b.getAttribute('data-qt');
     else if(b.hasAttribute('data-qc')){PC=b.getAttribute('data-qc');if(PT==='er')PT='pen';}
-    else if(b.hasAttribute('data-qa')){var a=b.getAttribute('data-qa');if(a==='undo')PS.undo();else if(a==='clear')PS.clear();else if(a==='touch'){TOUCH=!TOUCH;lsSet('pen_touch',TOUCH?1:null);paintBar();}}
+    else if(b.hasAttribute('data-qa')){var a=b.getAttribute('data-qa');if(a==='undo')PS.undo();else if(a==='clear')PS.clear();else if(a==='touch'){TOUCH=!TOUCH;lsSet('pen_touch',TOUCH?1:null);paintBar();}else if(a==='neat'){NEAT=!NEAT;lsSet('pen_neat',NEAT?1:0);paintBar();}}
     else if(b.hasAttribute('data-pp')){var p=b.getAttribute('data-pp');if(p==='x')setPaper(false);else{PGEO.min=!PGEO.min;geoSave();paperApply();if(!PGEO.min)setTimeout(function(){PS.size();},30);}}
     paintPaper();
   });
@@ -8711,7 +8754,7 @@ function mount(){
   if(!D.querySelector('#app .qcard')||!window.RV)return;card=D.getElementById('app');
   card.classList.add('pen-host');
   cv=D.createElement('canvas');cv.className='pen-cv';card.appendChild(cv);
-  cs=mkSurf({cv:cv,abs:true,dims:function(){return [card.clientWidth,card.offsetHeight];},tool:function(){return TOOL;},col:function(){return COL;},ink:ink,on:function(){return ACT;},scroll:function(dy){window.scrollBy(0,-dy);},tap:true});
+  cs=mkSurf({cv:cv,abs:true,dims:function(){return [card.clientWidth,card.offsetHeight];},tool:function(){return TOOL;},col:function(){return COL;},ink:ink,on:function(){return ACT;},neat:function(){return NEAT;},scroll:function(dy){window.scrollBy(0,-dy);},tap:true});
   var nk='pen2_'+RV.id+'_'+RV.i,ok='pen_'+RV.id+'_'+RV.i;cs.load(nk);cs.size();
   var old=lsGet(ok),qc=D.querySelector('#app .qcard');
   if(old&&old.length&&!cs.has()&&qc){var hr=card.getBoundingClientRect(),cr=qc.getBoundingClientRect(),cw=qc.clientWidth,W0=card.clientWidth;
