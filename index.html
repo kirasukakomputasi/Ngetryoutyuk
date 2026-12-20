@@ -9110,8 +9110,21 @@ try{if(typeof S!=='undefined'&&S.view==='history'&&typeof render==='function')re
 
 .hm-duo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;margin:10px 0 0}
 .hm-duo .hm-pic{display:block;padding:8px 0 0 4px}
-.hm-duo .udcd{margin:0}
-@media (max-width:640px){.hm-duo{grid-template-columns:1fr;gap:22px;justify-items:start}.hm-duo .udcd{width:100%}}
+.hm-duo{align-items:end;gap:22px}
+.hm-duo .fotobox{width:300px;height:auto;aspect-ratio:3/4;margin:0;border-radius:20px}
+.hm-duo .fotobox img{border-radius:14px}
+.hm-duo .hm-pic{padding:8px 0 0 4px}
+.hm-duo .udcd{margin:0 0 4px;width:fit-content;padding:10px 14px 9px;border-radius:16px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.hm-duo .ud-top{margin-bottom:6px;gap:14px}
+.hm-duo .ud-top b{font-size:9px}
+.hm-duo .ud-top span{font-size:9px}
+.hm-duo .ud-row{gap:7px;align-items:center}
+.hm-duo .ud-u{gap:3px}
+.hm-duo .ud-n{font-size:22px}
+.hm-duo .ud-c{height:22px;width:3px}
+.hm-duo .ud-c::before,.hm-duo .ud-c::after{width:3px;height:3px}
+.hm-duo .ud-l{font-size:8px}
+@media (max-width:640px){.hm-duo{grid-template-columns:1fr;gap:14px;justify-items:start}.hm-duo .hm-pic{width:min(100%,360px);box-sizing:border-box}.hm-duo .fotobox{width:100%}.hm-duo .udcd{width:fit-content}}
 </style>
 <script id="home-v3">
 (function(){
@@ -9326,24 +9339,29 @@ html:root[data-glass] .lx::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28
 html:root[data-glass] .lx.dk .lx-play,html:root[data-glass] .lx .lx-play{background:rgba(255,255,255,.34);color:#fff;border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 html:root[data-glass] .lx .lx-mas{filter:drop-shadow(0 8px 12px rgba(0,0,0,.28))}
 /* ===== Special Theme: Christmas ===== */
-html:root[data-skin="natal"]:not([data-glass]) .lx{--fg:#fff;--c:#C42A3C;border-radius:26px;box-shadow:0 12px 28px rgba(5,12,30,.4);
+html:root[data-skin="natal"] .lx{--fg:#fff;--c:#C42A3C;border-radius:26px;box-shadow:0 12px 28px rgba(5,12,30,.4);
  background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 3Q30 14 60 3T120 3' fill='none' stroke='%23123' stroke-width='1.4'/%3E%3Ccircle cx='15' cy='9' r='4' fill='%23FFD35A'/%3E%3Ccircle cx='45' cy='10' r='4' fill='%2357C7FF'/%3E%3Ccircle cx='75' cy='9' r='4' fill='%23FF6B81'/%3E%3Ccircle cx='105' cy='10' r='4' fill='%236CE08F'/%3E%3C/svg%3E") 0 0/120px 22px repeat-x,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='30'%3E%3Cpath d='M0 30V16Q27 2 55 14T110 12T165 14T220 10V30Z' fill='%23fff'/%3E%3C/svg%3E") 0 100%/220px 30px repeat-x,
   var(--c)}
-html:root[data-skin="natal"]:not([data-glass]) .lx-grid .lx:nth-child(odd):not(.lxf),html:root[data-skin="natal"]:not([data-glass]) .lx-grid .lx:nth-child(1){--c:#C42A3C}
-html:root[data-skin="natal"]:not([data-glass]) .lx-grid .lx:nth-child(even):not(.lxf){--c:#1E7A4C}
-html:root[data-skin="natal"]:not([data-glass]) .lx::before{inset:0;right:auto;top:0;width:auto;aspect-ratio:auto;border-radius:0;background:radial-gradient(circle 2px at 12% 38%,#fff,transparent),radial-gradient(circle 1.5px at 30% 60%,#fffc,transparent),radial-gradient(circle 2.5px at 46% 30%,#fff,transparent),radial-gradient(circle 1.5px at 62% 52%,#fffc,transparent),radial-gradient(circle 2px at 80% 70%,#fff,transparent),radial-gradient(circle 1.5px at 22% 80%,#fffc,transparent),radial-gradient(circle 2px at 90% 44%,#fff,transparent)}
-html:root[data-skin="natal"]:not([data-glass]) .lx::after{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
-html:root[data-skin="natal"]:not([data-glass]) .lx.dk::after{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
-html:root[data-skin="natal"]:not([data-glass]) .lx .lx-no{top:30px}
-html:root[data-skin="natal"]:not([data-glass]) .lx .lx-meta,html:root[data-skin="natal"]:not([data-glass]) .lx .lx-name{text-shadow:0 1px 3px rgba(0,0,0,.35)}
-html:root[data-skin="natal"]:not([data-glass]) .lx{padding-bottom:40px}
-html:root[data-skin="natal"]:not([data-glass]) .lx .lx-meta,html:root[data-skin="natal"]:not([data-glass]) .lx .lx-name{opacity:1}
-html:root[data-skin="natal"]:not([data-glass]) .lx .lx-mas{top:30px}
-html:root[data-skin="natal"]:not([data-glass]) .lx .lx-play,html:root[data-skin="natal"]:not([data-glass]) .lx.dk .lx-play{background:#fff;color:#C42A3C;bottom:36px;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
-html:root[data-skin="natal"]:not([data-glass]) .lx-hat{position:absolute;z-index:1;top:8px;right:calc(16px + min(48%,140px)*.52);width:44px;height:44px;pointer-events:none}
+html:root[data-skin="natal"] .lx-grid .lx:nth-child(odd):not(.lxf),html:root[data-skin="natal"] .lx-grid .lx:nth-child(1){--c:#C42A3C}
+html:root[data-skin="natal"] .lx-grid .lx:nth-child(even):not(.lxf){--c:#1E7A4C}
+html:root[data-skin="natal"] .lx::before{inset:0;right:auto;top:0;width:auto;aspect-ratio:auto;border-radius:0;background:radial-gradient(circle 2px at 12% 38%,#fff,transparent),radial-gradient(circle 1.5px at 30% 60%,#fffc,transparent),radial-gradient(circle 2.5px at 46% 30%,#fff,transparent),radial-gradient(circle 1.5px at 62% 52%,#fffc,transparent),radial-gradient(circle 2px at 80% 70%,#fff,transparent),radial-gradient(circle 1.5px at 22% 80%,#fffc,transparent),radial-gradient(circle 2px at 90% 44%,#fff,transparent)}
+html:root[data-skin="natal"] .lx::after{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+html:root[data-skin="natal"] .lx.dk::after{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+html:root[data-skin="natal"] .lx .lx-no{top:30px}
+html:root[data-skin="natal"] .lx .lx-meta,html:root[data-skin="natal"] .lx .lx-name{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+html:root[data-skin="natal"] .lx{padding-bottom:40px}
+html:root[data-skin="natal"] .lx .lx-meta,html:root[data-skin="natal"] .lx .lx-name{opacity:1}
+html:root[data-skin="natal"] .lx .lx-mas{top:30px}
+html:root[data-skin="natal"] .lx .lx-play,html:root[data-skin="natal"] .lx.dk .lx-play{background:#fff;color:#C42A3C;bottom:36px;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+html:root[data-skin="natal"] .lx-hat{position:absolute;z-index:1;top:8px;right:calc(16px + min(48%,140px)*.52);width:44px;height:44px;pointer-events:none}
 html:root[data-glass] .lx .lx-name,html:root[data-glass] .lx .lx-meta{opacity:1}
+html:root[data-glass][data-skin="natal"] .lx{border:1px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 12px 28px rgba(5,12,30,.4);
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 3Q30 14 60 3T120 3' fill='none' stroke='%23123' stroke-width='1.4'/%3E%3Ccircle cx='15' cy='9' r='4' fill='%23FFD35A'/%3E%3Ccircle cx='45' cy='10' r='4' fill='%2357C7FF'/%3E%3Ccircle cx='75' cy='9' r='4' fill='%23FF6B81'/%3E%3Ccircle cx='105' cy='10' r='4' fill='%236CE08F'/%3E%3C/svg%3E") 0 0/120px 22px repeat-x,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='30'%3E%3Cpath d='M0 30V16Q27 2 55 14T110 12T165 14T220 10V30Z' fill='%23fff'/%3E%3C/svg%3E") 0 100%/220px 30px repeat-x,
+  linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 50%,rgba(255,255,255,.16)),color-mix(in srgb,var(--c) 58%,rgba(10,16,40,.3))}
 /* ===== Special Theme: Pixel Art ===== */
 html:root[data-skin="piksel"]:not([data-glass]) .lx .lx-name,html:root[data-skin="piksel"]:not([data-glass]) .lx .lx-meta{font-family:inherit;opacity:1;font-weight:700}
 html:root[data-skin="piksel"]:not([data-glass]) .lx .lx-meta{font-size:11px}
@@ -9364,7 +9382,7 @@ html:root[data-skin="piksel"]:not([data-glass]) .lx.dk .lx-play{background:#fff;
 html:root[data-skin="piksel"]:not([data-glass]) .lx.lxf{min-height:190px}
 html:root[data-skin="piksel"]:not([data-glass]) .lx.lxf .lx-mas{transform:translateY(-50%)}
 html:root[data-skin="piksel"]:not([data-glass]) .lx.lxf:hover .lx-mas{transform:translateY(calc(-50% - 6px))}
-@media (max-width:560px){html:root[data-skin="natal"]:not([data-glass]) .lx-hat{width:36px;height:36px}}
+@media (max-width:560px){html:root[data-skin="natal"] .lx-hat{width:36px;height:36px}}
 </style>
 <script id="lux-special-js">
 (function(){
@@ -9393,5 +9411,6 @@ new MutationObserver(function(){var s=key();if(s===last)return;last=s;try{if(S.v
 try{if(S.view==='home')render();}catch(e){}
 })();
 </script>
+
 
 </body></html>
