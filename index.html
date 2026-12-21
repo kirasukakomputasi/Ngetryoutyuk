@@ -8733,14 +8733,21 @@ function posMenu(r){
   if(y<6)y=Math.min(innerHeight-h-6,r.y1+14);
   pm.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';pm.style.top=Math.max(6,y)+'px';
 }
+var TX=0,VM=null,VM0=null;
+function clampTX(s,L){var Wc=card.offsetWidth,W=innerWidth,left=L+TX,w=Wc*s;if(w>=W)left=Math.max(W-w,Math.min(0,left));else left=Math.max(0,Math.min(W-w,left));TX=left-L;}
+function applyZ(){if(!card)return;card.style.transformOrigin='0 0';card.style.transform=ZS>1?'translate('+TX+'px,0) scale('+ZS+')':'';var h=ZS>1?'hidden':'';R.style.overflowX=h;D.body.style.overflowX=h;}
+function vmLock(on){var m=D.querySelector('meta[name="viewport"]');if(!m)return;if(on){if(VM0===null)VM0=m.getAttribute('content');if(VM0.indexOf('minimum-scale')<0)m.setAttribute('content',VM0+',minimum-scale=1');}else if(VM0!==null){m.setAttribute('content',VM0);VM0=null;}}
 function zoomTo(s,cx,cy,px,py){
   if(!card)return;if(s<1.04)s=1;
-  var r=card.getBoundingClientRect(),u=[(px-r.left)/ZS,(py-r.top)/ZS];
-  ZS=s;card.style.transformOrigin='0 0';card.style.transform=s>1?'scale('+s+')':'';
+  var r=card.getBoundingClientRect(),L=r.left-TX,u=[(px-r.left)/ZS,(py-r.top)/ZS];
+  ZS=s;if(s===1)TX=0;else{TX=cx-u[0]*s-L;clampTX(s,L);}
+  applyZ();
   var r2=card.getBoundingClientRect();
-  window.scrollBy(r2.left+u[0]*ZS-cx,r2.top+u[1]*ZS-cy);
+  window.scrollBy(0,r2.top+u[1]*ZS-cy);
   if(cs&&cs.hasSel())posMenu(cs.selRect());
 }
+function panX(dx){if(ZS<=1||!card||!dx)return;var r=card.getBoundingClientRect(),L=r.left-TX;TX+=dx;clampTX(ZS,L);applyZ();if(cs&&cs.hasSel())posMenu(cs.selRect());}
+
 function paintBar(){
   if(!bar)return;
   [].forEach.call(bar.querySelectorAll('[data-pt]'),function(b){b.classList.toggle('on',b.getAttribute('data-pt')===TOOL);});
@@ -8841,9 +8848,9 @@ function ensurePaper(){
 function mount(){
   if(ro){ro.disconnect();ro=null;}
   if(!D.querySelector('#app .qcard')||!window.RV)return;card=D.getElementById('app');
-  card.classList.add('pen-host');card.style.transformOrigin='0 0';card.style.transform=ZS>1?'scale('+ZS+')':'';
+  card.classList.add('pen-host');applyZ();vmLock(true);
   cv=D.createElement('canvas');cv.className='pen-cv';card.appendChild(cv);
-  cs=mkSurf({cv:cv,abs:true,dims:function(){return [card.clientWidth,card.offsetHeight];},tool:function(){return TOOL;},col:function(){return COL;},ink:ink,on:function(){return ACT;},neat:function(){return NEAT;},scroll:function(dy,dx){window.scrollBy(-(dx||0),-dy);},tap:true,sel:posMenu,clip:function(l){CLIP=l;},getclip:function(){return CLIP;},zoom:zoomTo,zget:function(){return ZS;}});
+  cs=mkSurf({cv:cv,abs:true,dims:function(){return [card.clientWidth,card.offsetHeight];},tool:function(){return TOOL;},col:function(){return COL;},ink:ink,on:function(){return ACT;},neat:function(){return NEAT;},scroll:function(dy,dx){panX(dx||0);window.scrollBy(0,-dy);},tap:true,sel:posMenu,clip:function(l){CLIP=l;},getclip:function(){return CLIP;},zoom:zoomTo,zget:function(){return ZS;}});
   var nk='pen2_'+RV.id+'_'+RV.i,ok='pen_'+RV.id+'_'+RV.i;cs.load(nk);cs.size();
   var old=lsGet(ok),qc=D.querySelector('#app .qcard');
   if(old&&old.length&&!cs.has()&&qc){var hr=card.getBoundingClientRect(),cr=qc.getBoundingClientRect(),cw=qc.clientWidth,W0=card.clientWidth;
@@ -8854,7 +8861,7 @@ function mount(){
   PS.load('paper_'+RV.id+'_'+RV.i);paperTitle();PP.hidden=!POPEN;if(POPEN){paperApply();PS.size();}
   paintBar();paintPaper();
 }
-function off(){ACT=false;if(card){card.style.transform='';card.style.transformOrigin='';}ZS=1;if(pm)pm.hidden=true;if(ro){ro.disconnect();ro=null;}if(bar)bar.hidden=true;if(fab)fab.hidden=true;if(PFAB)PFAB.hidden=true;if(PP)PP.hidden=true;cv=null;card=null;cs=null;}
+function off(){ACT=false;if(card){card.style.transform='';card.style.transformOrigin='';}ZS=1;TX=0;R.style.overflowX='';D.body.style.overflowX='';vmLock(false);if(pm)pm.hidden=true;if(ro){ro.disconnect();ro=null;}if(bar)bar.hidden=true;if(fab)fab.hidden=true;if(PFAB)PFAB.hidden=true;if(PP)PP.hidden=true;cv=null;card=null;cs=null;}
 var rr0=window.renderReview;
 window.renderReview=function(){rr0.apply(this,arguments);mount();};
 var rd=window.render;
