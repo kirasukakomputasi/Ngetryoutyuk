@@ -1916,7 +1916,7 @@ function renderReview(){
   topbar();
   var a=A.filter(function(x){return x.id===RV.id;})[0];if(!a){S.view='history';return render();}
   var Z=QZ(a.to,a.subj),i=RV.i,q=Z.q[i],v=a.ans[i],r=isAnswered(q,v)?isRight(q,v):false,st=!isAnswered(q,v);
-  $('#app').innerHTML='<div class="wrap exam"><article class="qcard"><div class="qhead"><span class="qnum">'+(i+1)+'<small>/ '+Z.q.length+' · Pembahasan '+a.subj+' '+toKode(a.to)+'</small></span><span class="qchips">'+tqChip(a,i)+'<span class="chip soft" style="'+(st?'':r?'background:var(--good-soft);color:var(--ink)':'background:var(--bad-soft);color:var(--ink)')+'">'+(st?'Tidak dijawab':r?'Benar':'Salah')+'</span></span></div>'+qBody(Z,i,v,'review')+'<div class="exp"><h4>Pembahasan</h4><p>'+q.e+'</p></div><div class="qfoot"><button class="btn ghost" data-act="rprev"'+(i===0?' disabled':'')+'>← Sebelumnya</button>'+(i<Z.q.length-1?'<button class="btn" data-act="rnext">Berikutnya →</button>':'<button class="btn" data-act="result" data-id="'+a.id+'">Kembali ke hasil</button>')+'</div></article><aside class="navp"><h3>Ringkasan <span class="muted">'+a.ok+'/'+Z.q.length+' benar</span></h3>'+navGrid(Z,a.ans,null,i,true)+'<div class="legend"><span><i class="g"></i>Benar</span><span><i class="r"></i>Salah / kosong</span></div>'+tqPanel(a,Z,i)+'<button class="btn ghost" data-act="result" data-id="'+a.id+'">Kembali ke hasil</button></aside><div class="rvback"><button class="btn ghost" data-act="result" data-id="'+a.id+'">← Kembali ke hasil</button><button class="btn ghost" data-act="history">📜 Riwayat</button><button class="btn ghost" data-act="home">🏠 Beranda</button></div></div>';
+  $('#app').innerHTML='<div class="wrap exam rvw"><article class="qcard"><div class="qhead"><span class="qnum">'+(i+1)+'<small>/ '+Z.q.length+' · Pembahasan '+a.subj+' '+toKode(a.to)+'</small></span><span class="qchips">'+tqChip(a,i)+'<span class="chip soft" style="'+(st?'':r?'background:var(--good-soft);color:var(--ink)':'background:var(--bad-soft);color:var(--ink)')+'">'+(st?'Tidak dijawab':r?'Benar':'Salah')+'</span></span></div>'+qBody(Z,i,v,'review')+'<div class="exp"><h4>Pembahasan</h4><p>'+q.e+'</p></div><div class="qfoot"><button class="btn ghost" data-act="rprev"'+(i===0?' disabled':'')+'>← Sebelumnya</button>'+(i<Z.q.length-1?'<button class="btn" data-act="rnext">Berikutnya →</button>':'<button class="btn" data-act="result" data-id="'+a.id+'">Kembali ke hasil</button>')+'</div></article><aside class="navp"><h3>Ringkasan <span class="muted">'+a.ok+'/'+Z.q.length+' benar</span></h3>'+navGrid(Z,a.ans,null,i,true)+'<div class="legend"><span><i class="g"></i>Benar</span><span><i class="r"></i>Salah / kosong</span></div>'+tqPanel(a,Z,i)+'<button class="btn ghost" data-act="result" data-id="'+a.id+'">Kembali ke hasil</button></aside><div class="rvback"><button class="btn ghost" data-act="result" data-id="'+a.id+'">← Kembali ke hasil</button><button class="btn ghost" data-act="history">📜 Riwayat</button><button class="btn ghost" data-act="home">🏠 Beranda</button></div></div>';
 }
 function histStats(list){
   if(!list.length)return '';
@@ -1970,6 +1970,11 @@ function histWipe(ids){
     if(window.coretHapus)coretHapus(id);
   });
 }
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-penbtn]');if(!b)return;
+  lsSet('pen_btn',b.getAttribute('data-penbtn'));
+  b.parentNode.querySelectorAll('[data-penbtn]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+});
 function renderHistory(){
   topbar();
   var f=S.hf,list=A.filter(function(a){return (f==='all'||a.subj===f)&&srcOf(a.to||1)===(S.hsrc||'inten')&&(S.tf==='all'||String(a.to||1)===S.tf);}),rows='';
@@ -3887,7 +3892,8 @@ html:root[data-skin="tlou"] body:not(:has(.exam)) .topbar::before{background:lin
 #pulau{position:fixed;left:0;right:0;margin:0 auto;top:calc(12px + env(safe-area-inset-top,0px));z-index:38;width:118px;height:40px;overflow:hidden;border-radius:22px;color:#fff;background:rgba(4,12,8,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),0 12px 30px -12px rgba(0,12,4,.7);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);transform:scale(var(--cair-k,1));transform-origin:50% 0;transition:width .45s cubic-bezier(.3,1.35,.45,1),height .45s cubic-bezier(.3,1.25,.45,1),border-radius .3s;font-family:-apple-system,system-ui,'Segoe UI',Roboto,sans-serif;text-shadow:none;-webkit-tap-highlight-color:transparent}
 #pulau.kanan{margin:0 0 0 auto;right:12px;transform-origin:100% 0}
 #pulau.buka{border-radius:34px}
-html.bar-bawah body:has(.exam) #pulau,html.bar-bawah body:has(.modal) #pulau{display:none}
+html.bar-bawah body:has(.exam:not(.rvw)) #pulau,html.bar-bawah body:has(.modal) #pulau{display:none}
+@media (max-width:699px){html.bar-bawah body:has(.rvw) #pulau{display:none}}
 #pulau button{font:inherit;color:#fff;cursor:pointer;margin:0}
 #pulau .pl-kecil{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:0 12px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .2s}
 #pulau.buka .pl-kecil{opacity:0;pointer-events:none}
@@ -8716,7 +8722,7 @@ function mkSurf(cfg){
     if(e.pointerType==='mouse'&&e.button!==0)return;
     if(cur||erasing!==false||gest)return;
     e.preventDefault();cv.setPointerCapture(e.pointerId);
-    var q=pos(e),tl=(e.pointerType==='pen'&&((e.buttons&34)||e.button===2||e.button===5))?'er':cfg.tool();
+    var q=pos(e),tl=(e.pointerType==='pen'&&(e.buttons&32||e.button===5))?'er':(e.pointerType==='pen'&&(e.buttons&2||e.button===2)&&lsGet('pen_btn')!=='off')?(lsGet('pen_btn')||'er'):cfg.tool();
     if(tl==='er'){erasing=e.pointerId;ebatch=[];eraseAt(q);return;}
     if(tl==='laser'){var L={pts:[[q[0],q[1],performance.now()]]};lz.push(L);gest={t:'z',id:e.pointerId,L:L};lzLoop();return;}
     if(tl==='lasso'){lassoDown(e,q);return;}
@@ -9108,7 +9114,8 @@ function renderHistory2(){
   var single=!!(f&&f!=='all');
   S.hvis=list.map(function(a){return a.id;});
   var sync=(storeMode==='cloud'&&!syncErr)?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.';
-  var head=tabsHTML(rt)+'<header class="rw-head"><h1>Riwayat</h1><p>'+sync+'</p></header>'
+  var pb=lsGet('pen_btn')||'er',penSet='<details class="penset" style="margin:0 0 14px"><summary class="rw-btn" style="display:inline-flex;list-style:none;cursor:pointer">⚙️ Tombol pen</summary><p style="margin:10px 0 8px">Saat tombol di pen ditahan sambil menggores:</p><div class="penpil" role="group" aria-label="Fungsi tombol pen">'+[['er','Hapus'],['hl','Stabilo'],['laser','Laser'],['off','Mati']].map(function(x){return '<button type="button" data-penbtn="'+x[0]+'" aria-pressed="'+(pb===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></details>';
+  var head=tabsHTML(rt)+'<header class="rw-head"><h1>Riwayat</h1><p>'+sync+'</p></header>'+penSet
    +'<div class="rw-src" role="group" aria-label="Sumber tryout">'+[['inten','TO Inten'],['pf','TO Pahamify']].map(function(x){return '<button type="button" data-act="hsrc" data-v="'+x[0]+'" aria-pressed="'+(src===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(!A.length){
     $('#app').innerHTML='<div class="wrap rw">'+head+'<div class="rw-empty"><b>Riwayat masih kosong</b><p>Selesaikan satu tryout, lalu skornya akan muncul di sini.</p><button type="button" class="rw-btn" data-act="home">Mulai tryout</button></div></div>';
@@ -9536,6 +9543,11 @@ try{if(S.view==='home')render();}catch(e){}
 </script>
 
 
+<style id="penset-css">
+.penpil{display:flex;flex-wrap:wrap;gap:8px}
+.penpil button{font:700 14px inherit;font-family:inherit;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.penpil button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+</style>
 <style id="hp-bar">
 .navtoggle .nv-i{display:none}
 /* HP: bilah atas ujian jadi dua baris, mapel di atas dan waktu di bawahnya */
