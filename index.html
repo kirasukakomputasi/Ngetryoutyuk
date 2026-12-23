@@ -1970,11 +1970,6 @@ function histWipe(ids){
     if(window.coretHapus)coretHapus(id);
   });
 }
-document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-penbtn]');if(!b)return;
-  lsSet('pen_btn',b.getAttribute('data-penbtn'));
-  b.parentNode.querySelectorAll('[data-penbtn]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-});
 function renderHistory(){
   topbar();
   var f=S.hf,list=A.filter(function(a){return (f==='all'||a.subj===f)&&srcOf(a.to||1)===(S.hsrc||'inten')&&(S.tf==='all'||String(a.to||1)===S.tf);}),rows='';
@@ -8722,7 +8717,7 @@ function mkSurf(cfg){
     if(e.pointerType==='mouse'&&e.button!==0)return;
     if(cur||erasing!==false||gest)return;
     e.preventDefault();cv.setPointerCapture(e.pointerId);
-    var q=pos(e),tl=(e.pointerType==='pen'&&(e.buttons&32||e.button===5))?'er':(e.pointerType==='pen'&&(e.buttons&2||e.button===2)&&lsGet('pen_btn')!=='off')?(lsGet('pen_btn')||'er'):cfg.tool();
+    var q=pos(e),tl=(e.pointerType==='pen'&&(e.buttons&32))?'er':cfg.tool();
     if(tl==='er'){erasing=e.pointerId;ebatch=[];eraseAt(q);return;}
     if(tl==='laser'){var L={pts:[[q[0],q[1],performance.now()]]};lz.push(L);gest={t:'z',id:e.pointerId,L:L};lzLoop();return;}
     if(tl==='lasso'){lassoDown(e,q);return;}
@@ -9114,8 +9109,7 @@ function renderHistory2(){
   var single=!!(f&&f!=='all');
   S.hvis=list.map(function(a){return a.id;});
   var sync=(storeMode==='cloud'&&!syncErr)?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.';
-  var pb=lsGet('pen_btn')||'er',penSet='<details class="penset" style="margin:0 0 14px"><summary class="rw-btn" style="display:inline-flex;list-style:none;cursor:pointer">⚙️ Tombol pen</summary><p style="margin:10px 0 8px">Saat tombol di pen ditahan sambil menggores:</p><div class="penpil" role="group" aria-label="Fungsi tombol pen">'+[['er','Hapus'],['hl','Stabilo'],['laser','Laser'],['off','Mati']].map(function(x){return '<button type="button" data-penbtn="'+x[0]+'" aria-pressed="'+(pb===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></details>';
-  var head=tabsHTML(rt)+'<header class="rw-head"><h1>Riwayat</h1><p>'+sync+'</p></header>'+penSet
+  var head=tabsHTML(rt)+'<header class="rw-head"><h1>Riwayat</h1><p>'+sync+'</p></header>'
    +'<div class="rw-src" role="group" aria-label="Sumber tryout">'+[['inten','TO Inten'],['pf','TO Pahamify']].map(function(x){return '<button type="button" data-act="hsrc" data-v="'+x[0]+'" aria-pressed="'+(src===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(!A.length){
     $('#app').innerHTML='<div class="wrap rw">'+head+'<div class="rw-empty"><b>Riwayat masih kosong</b><p>Selesaikan satu tryout, lalu skornya akan muncul di sini.</p><button type="button" class="rw-btn" data-act="home">Mulai tryout</button></div></div>';
@@ -9543,11 +9537,6 @@ try{if(S.view==='home')render();}catch(e){}
 </script>
 
 
-<style id="penset-css">
-.penpil{display:flex;flex-wrap:wrap;gap:8px}
-.penpil button{font:700 14px inherit;font-family:inherit;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-.penpil button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-</style>
 <style id="hp-bar">
 .navtoggle .nv-i{display:none}
 /* HP: bilah atas ujian jadi dua baris, mapel di atas dan waktu di bawahnya */
