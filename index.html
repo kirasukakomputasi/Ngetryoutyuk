@@ -1773,7 +1773,7 @@ function topbar(){
   if(S.view==='exam'&&window.ujOn&&window.ujOn()){window.ujHead();return;}
   if(S.view==='exam'){
     var q=QZ(P.to,P.subj);
-    el.innerHTML='<div class="wrap bar"><span class="chip'+(isLit(P.subj)?' pm':'')+'">'+P.subj+(P.fid&&F?' · Full '+(F.idx+1)+'/'+F.order.length:' · '+toKode(P.to))+'</span><span class="qn">Soal '+(P.cur+1)+' / '+q.q.length+'</span><span class="sp"></span><button class="btn ghost sm navtoggle" data-act="navopen">Nomor</button><div class="timer mono" id="tm" aria-live="off">--:--</div><button class="btn sm" data-act="finish">Kumpulkan</button></div><div class="prog"><i id="pg" style="width:0"></i></div>';
+    el.innerHTML='<div class="wrap bar"><span class="chip'+(isLit(P.subj)?' pm':'')+'">'+P.subj+(P.fid&&F?' · Full '+(F.idx+1)+'/'+F.order.length:' · '+toKode(P.to))+'</span><span class="qn">Soal '+(P.cur+1)+' / '+q.q.length+'</span><span class="sp"></span><button class="btn ghost sm navtoggle" data-act="navopen" aria-label="Nomor soal"><span class="nv-t">Nomor</span><svg class="nv-i" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></button><div class="timer mono" id="tm" aria-live="off">--:--</div><button class="btn sm" data-act="finish">Kumpulkan</button></div><div class="prog"><i id="pg" style="width:0"></i></div>';
     return;
   }
   var cur=S.view==='history'?'riwayat':S.view==='fokus'?'fokus':'beranda';
@@ -9536,4 +9536,19 @@ try{if(S.view==='home')render();}catch(e){}
 </script>
 
 
+<style id="hp-bar">
+.navtoggle .nv-i{display:none}
+/* HP: bilah atas ujian jadi dua baris, mapel di atas dan waktu di bawahnya */
+@media (max-width:600px){
+#app .exam{padding-left:10px!important;padding-right:10px!important;box-sizing:border-box}
+.topbar .bar:has(#tm){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-items:center;column-gap:8px!important;row-gap:6px!important;padding:8px 10px!important;min-height:0}
+.topbar .bar:has(#tm) .qn,.topbar .bar:has(#tm) .sp{display:none}
+.topbar .bar:has(#tm) .chip{grid-column:1;grid-row:1;justify-self:start;max-width:100%;white-space:normal;line-height:1.3;font-size:11px!important;letter-spacing:0!important;word-spacing:-2px;padding:4px 9px!important;border-radius:14px}
+.topbar .bar:has(#tm) .timer{grid-column:1;grid-row:2;justify-self:start;min-width:0!important;font-size:20px!important;line-height:1.3;padding:1px 14px!important}
+.topbar .bar:has(#tm) .navtoggle{grid-column:2;grid-row:1/3;width:46px;height:46px;padding:0!important;font-size:0!important;display:grid;place-items:center}
+.topbar .bar:has(#tm) .navtoggle .nv-t{display:none}
+.topbar .bar:has(#tm) .navtoggle .nv-i{display:block}
+.topbar .bar:has(#tm) .btn:not(.navtoggle){grid-column:3;grid-row:1/3;height:46px;font-size:13px!important;padding:0 12px!important;white-space:nowrap}
+}
+</style>
 </body></html>
