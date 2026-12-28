@@ -2025,7 +2025,7 @@ function renderHistory(){
   var body=A.length?'<div class="panel"><h2>Perkembangan skor</h2>'+histStats(list)+chart(list)+'<div class="key">'+ORDER.filter(function(k){return list.some(function(a){return a.subj===k;});}).map(function(k){return '<button class="kbtn" data-act="hf" data-v="'+(f===k?'all':k)+'" aria-pressed="'+(f===k)+'"><i style="background:'+SCOL[k]+'"></i>'+k+'</button>';}).join('')+'</div></div>'+fullHist()+histBar(list)+'<div class="hlist">'+(rows||'<div class="emptybox">Belum ada percobaan untuk filter ini.</div>')+'</div>':'<div class="emptybox"><b>Riwayat masih kosong</b>Selesaikan satu tryout, lalu skornya akan muncul di sini.<div style="margin-top:16px"><button class="btn" data-act="home">Mulai tryout</button></div></div>';
   var rt=S.rt==='belajar'?'belajar':'tryout',tabs='<div class="seg rtab" role="group" aria-label="Jenis riwayat" style="margin:14px 0 16px;align-self:flex-start;display:inline-flex">'+[['tryout','📝 Tryout'],['belajar','⏱️ Belajar']].map(function(x){return '<button data-act="rt" data-v="'+x[0]+'" aria-pressed="'+(rt===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(rt==='belajar'){$('#app').innerHTML='<div class="wrap">'+tabs+'<div class="page-head"><div><span class="stk">Riwayat</span><h1>Statistik belajar</h1></div></div><p class="muted" style="margin-bottom:16px">Dari tab Fokus dan Dynamic Island (Timer & Pomodoro), dikelompokkan per kategori. Tersimpan di perangkat ini.</p>'+(window.fokusPanel?window.fokusPanel():'')+'</div>';return;}
-  $('#app').innerHTML='<div class="wrap">'+tabs+'<div class="seg" role="group" aria-label="Sumber tryout" style="margin:0 0 14px;display:inline-flex">'+[['inten','TO Inten'],['pf','TO Pahamify']].map(function(x){return '<button data-act="hsrc" data-v="'+x[0]+'" aria-pressed="'+((S.hsrc||'inten')===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="page-head"><div><span class="stk">Riwayat</span><h1>Skor tiap percobaan</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Filter mapel">'+[['all','Semua']].concat(ORDER.map(function(k){return [k,k];})).map(function(x){return '<button data-act="hf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="Filter tryout">'+((S.hsrc==='pf')?[['all','Semua Pahamify'],['6','Pahamify 1'],['7','Pahamify 2'],['8','Pahamify 3']]:[['all','Semua Inten'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4'],['5','TO5']]).map(function(x){return '<button data-act="htf" data-v="'+x[0]+'" aria-pressed="'+(S.tf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div></div><p class="muted" style="margin-bottom:16px">'+(storeMode==='cloud'&&!syncErr?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.')+'</p>'+body+(A.length?'<div style="margin-bottom:40px"><button class="btn ghost sm" data-act="clear">Hapus semua riwayat</button></div>':'')+'</div>';
+  $('#app').innerHTML='<div class="wrap">'+tabs+'<div class="seg" role="group" aria-label="Sumber tryout" style="margin:0 0 14px;display:inline-flex">'+[['inten','TO Inten'],['pf','TO Pahamify']].map(function(x){return '<button data-act="hsrc" data-v="'+x[0]+'" aria-pressed="'+((S.hsrc||'inten')===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="page-head"><div><span class="stk">Riwayat</span><h1>Skor tiap percobaan</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Filter mapel">'+[['all','Semua']].concat(ORDER.map(function(k){return [k,k];})).map(function(x){return '<button data-act="hf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="Filter tryout">'+((S.hsrc==='pf')?[['all','Semua Pahamify'],['6','Pahamify 1'],['7','Pahamify 2'],['8','Pahamify 3'],['9','Pahamify 4']]:[['all','Semua Inten'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4'],['5','TO5']]).map(function(x){return '<button data-act="htf" data-v="'+x[0]+'" aria-pressed="'+(S.tf===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div></div><p class="muted" style="margin-bottom:16px">'+(storeMode==='cloud'&&!syncErr?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.')+'</p>'+body+(A.length?'<div style="margin-bottom:40px"><button class="btn ghost sm" data-act="clear">Hapus semua riwayat</button></div>':'')+'</div>';
 }
 function render(){
   if(S.view==='exam'&&!P)S.view='home';
@@ -9120,7 +9120,8 @@ function renderHistory2(){
   var list=base.filter(function(a){return f==='all'||a.subj===f;});
   var nums={};A.forEach(function(a){var kk=a.subj+(a.to||1);nums[kk]=(nums[kk]||0)+1;a._n=nums[kk];});
   var single=!!(f&&f!=='all');
-  S.hvis=list.map(function(a){return a.id;});
+  var mini=list.filter(function(a){return !a.fid;});
+  S.hvis=mini.map(function(a){return a.id;});
   var sync=(storeMode==='cloud'&&!syncErr)?'Tersimpan di akunmu, bisa dibuka dari perangkat lain.':'Tersimpan di perangkat ini.';
   var head=tabsHTML(rt)+'<header class="rw-head"><h1>Riwayat</h1><p>'+sync+'</p></header>'
    +'<div class="rw-src" role="group" aria-label="Sumber tryout">'+[['inten','TO Inten'],['pf','TO Pahamify']].map(function(x){return '<button type="button" data-act="hsrc" data-v="'+x[0]+'" aria-pressed="'+(src===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
@@ -9138,23 +9139,23 @@ function renderHistory2(){
   }else hero='<div class="rw-empty" style="padding-top:44px"><b>Belum ada percobaan</b><p>Tidak ada data untuk filter ini.</p></div>';
   /* filter */
   var subs=ORDER.filter(function(k){return base.some(function(a){return a.subj===k;});});
-  var toList=(src==='pf')?[['all','Semua'],['6','Pahamify 1'],['7','Pahamify 2'],['8','Pahamify 3']]:[['all','Semua'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4'],['5','TO5']];
+  var toList=(src==='pf')?[['all','Semua'],['6','Pahamify 1'],['7','Pahamify 2'],['8','Pahamify 3'],['9','Pahamify 4']]:[['all','Semua'],['1','TO1'],['2','TO2'],['3','TO3'],['4','TO4'],['5','TO5']];
   var filt=chips([['all','Semua']].concat(subs.map(function(k){return [k,k,SCOL[k]];})),'hf',f||'all')+chips(toList,'htf',S.tf,true);
   /* daftar */
   var bar='';
-  if(list.length){
+  if(mini.length){
     if(!S.hsm)bar='<div class="rw-bar"><button type="button" class="rw-tx" data-act="hselmode">Pilih</button></div>';
     else{S.hsel=S.hsel||{};var n=S.hvis.filter(function(id){return S.hsel[id];}).length;
       bar='<div class="rw-bar"><b>'+n+' dipilih</b><button type="button" class="rw-tx" data-act="hselall">'+(n===S.hvis.length?'Batal semua':'Semua')+'</button><button type="button" class="rw-tx red" data-act="hdel"'+(n?'':' disabled')+'>Hapus'+(n?' ('+n+')':'')+'</button><button type="button" class="rw-tx" data-act="hselcancel">Selesai</button></div>';}
   }
   var rows='';
-  list.slice().reverse().forEach(function(a){
+  mini.slice().reverse().forEach(function(a){
     var sel=S.hsm&&S.hsel&&S.hsel[a.id],c=SCOL[a.subj];
     rows+='<button type="button" class="rw-row'+(S.hsm?' hs':'')+(sel?' sel':'')+'" style="--c:'+c+'" data-act="'+(S.hsm?'hsel':'result')+'" data-id="'+a.id+'">'
      +(S.hsm?'<span class="rw-ck" aria-hidden="true">'+(sel?'✓':'')+'</span>':'')
      +'<span class="rw-bd">'+a.subj+'</span><span class="rw-tt"><b>Percobaan ke-'+a._n+'</b><small>'+toKode(a.to||1)+(a.fid?' · Full':'')+' · '+fdate(a.ts)+' · '+a.ok+' benar · '+fmt(a.dur)+'</small></span><span class="rw-sc">'+a.score+'<small>/100</small></span></button>';
   });
-  var listH=list.length?'<div class="rw-lab"><span>Percobaan</span>'+bar+'</div><div class="rw-list">'+rows+'</div>':'';
+  var listH=mini.length?'<div class="rw-lab"><span>Mini TO</span>'+bar+'</div><div class="rw-list">'+rows+'</div>':'';
   $('#app').innerHTML='<div class="wrap rw">'+head+hero+filt+listH+fullRows()+'<div class="rw-foot"><button type="button" class="rw-tx" data-act="clear">Hapus semua riwayat</button></div></div>';
 }
 try{renderHistory=renderHistory2;}catch(e){window.renderHistory=renderHistory2;}
