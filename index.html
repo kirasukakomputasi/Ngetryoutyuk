@@ -5197,7 +5197,7 @@ function spotInfo(x){
   segar();}).catch(function(){spInfo={k:kunci,judul:'Spotify',thumb:''};segar();});}catch(e){spInfo={k:kunci,judul:'Spotify',thumb:''};}
 }
 window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(a&&a.tagName==='IFRAME'&&pl&&pl.contains(a)){spOn=true;segar();}},60);});
-var spCtl=null,spMain=false,spUri='',spApi=null,spSeri=0;
+var spCtl=null,spMain=false,spUri='',spApi=null,spSeri=0,spPos=0,spDur=0,spUntuk='',spPolos=false,spTunda=false;
 function spotApi(){
  if(spApi)return spApi;
  spApi=new Promise(function(ok,gagal){
@@ -5214,9 +5214,11 @@ function spotLagu(uri){
 }
 function spotStatus(d,x){
  if(!d)return;var main=!d.isPaused;
+ spPos=d.position||0;spDur=d.duration||0;
  if(d.playingURI)spotLagu(d.playingURI);else if(x.t==='track'||x.t==='episode')spotLagu('spotify:'+x.t+':'+x.id);
  if(main){spOn=true;if(mus.on)henti();}
  if(main!==spMain){spMain=main;segar();}
+ if(window.bbMain)window.bbMain();
 }
 function npBesar(n){
  var k=q('.pl-art');if(!k)return;k.hidden=!(n&&n.thumb);if(k.hidden)return;
@@ -5230,11 +5232,16 @@ window.spotKartu=function(){var sv=null;try{sv=JSON.parse(localStorage.getItem('
  if(!sv)return null;
  if(!spInfo&&spMinta!==sv.id){spMinta=sv.id;spotInfo(sv);}
  return{judul:spInfo?spInfo.judul:(sv.judul||'Spotify'),thumb:spInfo?spInfo.thumb:(sv.thumb||''),x:sv};};
+window.spotPutar=function(){return{main:spMain,pos:spPos,dur:spDur,polos:spPolos,siap:!!spCtl};};
+window.spotSiapkan=function(){var sv=null;try{sv=JSON.parse(localStorage.getItem('to_spotify'));}catch(e){}if(sv&&!spCtl&&spUntuk!==sv.id)spotMuat(sv);};
+window.spotTombol=function(){if(spCtl){spCtl.togglePlay();return;}window.spotSiapkan();spTunda=true;};
+window.spotGeser=function(f){if(spCtl&&spDur)spCtl.seek(Math.floor(f*spDur/1000));};
 window.spotPasang=function(u){var x=spotParse(u);if(!x)return false;try{localStorage.setItem('to_spotify',JSON.stringify(x));}catch(e){}spMinta=x.id;spotMuat(x);spOn=false;spotInfo(x);segar();return true;};
 function npAtur(){
  if(!pl)return;if(window.bbLagu)window.bbLagu();var cov=q('.pl-cov'),jd=q('.pl-npt b'),sb=q('.pl-npt small'),n=null;
  if(spOn&&spInfo)n={judul:spInfo.judul,sub:'Spotify',thumb:spInfo.thumb};
  else if(mus.on){var L=infoLagu();if(L)n={judul:L.judul,sub:L.sub,emo:IKTEMA[skinNow()]||'🎵'};}
+ var lk=(!!n)+'|'+spOn+'|'+mus.on;if(pl.dataset.lk!==lk){pl.dataset.lk=lk;setTimeout(ukur,0);}
  pl.classList.toggle('np',!!n);pl.classList.toggle('spmain',spOn&&spMain);npBesar(n);if(!n)return;
  jd.textContent=n.judul;sb.textContent=n.sub;
  if(n.thumb){var u='url("'+String(n.thumb).replace(/"/g,'%22')+'")';if(cov.style.backgroundImage!==u)cov.style.backgroundImage=u;cov.textContent='';}
@@ -5251,7 +5258,7 @@ function spotBiasa(x){
 }
 function spotMuat(x){
  var f=q('.pl-sp-fr');if(!f)return;var lb=q('.pl-sp-lepas');if(lb)lb.hidden=!x;
- if(spCtl){try{spCtl.destroy();}catch(e){}spCtl=null;}spMain=false;spUri='';spSeri++;f.textContent='';if(!x)return;
+ if(spCtl){try{spCtl.destroy();}catch(e){}spCtl=null;}spMain=false;spUri='';spSeri++;f.textContent='';spPos=spDur=0;spPolos=false;spTunda=false;spUntuk=x?x.id:'';if(window.bbMain)window.bbMain();if(!x)return;
  var tiket=spSeri;
  spotApi().then(function(A){
   if(tiket!==spSeri||!pl)return;var el=document.createElement('div');f.textContent='';f.appendChild(el);
@@ -5260,8 +5267,9 @@ function spotMuat(x){
    c.addListener('playback_started',function(e){if(e&&e.data)spotLagu(e.data.playingURI);});
    c.addListener('playback_update',function(e){spotStatus(e&&e.data,x);});
    if(buka)setTimeout(ukur,300);
+   c.addListener('ready',function(){if(tiket===spSeri&&spTunda){spTunda=false;c.togglePlay();}});
   });
- }).catch(function(){if(tiket===spSeri&&pl)spotBiasa(x);});
+ }).catch(function(){if(tiket===spSeri&&pl){spPolos=true;spotBiasa(x);if(window.bbMain)window.bbMain();}});
 }
 function spotKlik(b){
  if(b.classList.contains('pl-sp-lepas')){try{localStorage.removeItem('to_spotify');}catch(e){}spotMuat(null);spOn=false;spInfo=null;b.hidden=true;segar();return;}
@@ -5765,7 +5773,9 @@ html[data-ikon="warna"]:not([data-skin="natal"]):not([data-skin="piksel"]) #cair
 body:has(.exam:not(.rvw)) .tb-bb,body:has(.exam:not(.rvw)) .tb-pn,body:has(.modal) .tb-bb,body:has(.modal) .tb-pn{display:none!important}
 .tb-pn{position:fixed;z-index:61;width:min(272px,calc(100vw - 84px));padding:10px;border-radius:22px;display:flex;flex-direction:column;gap:8px;color:#fff;font:600 13px/1.4 var(--font);background:rgba(20,16,43,.82);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 18px 40px -18px #000}
 .tb-pn{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.tb-pn::-webkit-scrollbar{display:none}.tb-pn>*{flex:none}
-.tb-sp{align-items:stretch}.tb-cov{display:block;align-self:center;width:min(100%,220px,36vh);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 12px 24px -10px #000}.tb-jd{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tb-sb{opacity:.7;margin-top:-4px}.tb-sp .tb-gt{flex:0 0 auto}.tb-pn .tb-in{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit}
+.tb-sp{align-items:stretch}.tb-cov{display:block;align-self:center;width:min(100%,200px,30vh);aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 12px 24px -10px #000}.tb-jd{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tb-sb{opacity:.7;margin-top:-4px}.tb-sp .tb-gt{flex:0 0 auto}.tb-pn .tb-in{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit}
+.tb-bar{position:relative;height:16px;cursor:pointer}.tb-bar:before,.tb-bar i{content:'';position:absolute;left:0;top:6px;height:4px;border-radius:4px}.tb-bar:before{right:0;background:rgba(255,255,255,.25)}.tb-bar i{background:#fff;width:0;z-index:1}
+.tb-wk{display:flex;justify-content:space-between;font-size:11px;opacity:.7;margin-top:-8px;font-variant-numeric:tabular-nums}.tb-pp{align-self:center;width:56px;height:56px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.tb-pp[hidden],.tb-sp .tb-info[hidden]{display:none}
 .tb-cd{border-radius:16px;background:rgba(255,255,255,.1);padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:inherit;font:inherit;text-align:left;border:0;width:100%}
 .tb-top{display:flex;align-items:center;gap:10px}.tb-ic{font-size:30px;line-height:1}.tb-deg{font-size:28px;font-weight:800;line-height:1}
 .tb-t{font-weight:800;font-size:13px}.tb-s{font-size:12px;opacity:.8}
@@ -6361,6 +6371,13 @@ function bbGerak(buka){
  var a=bbAnim;a.onfinish=function(){if(a!==bbAnim)return;if(!buka)bbPn.hidden=true;a.cancel();bbAnim=null;bbPn.style.pointerEvents='';};
 }
 var bbSp=null,bbGanti=false;
+function bbJam(ms){var d=Math.floor((ms||0)/1000);return Math.floor(d/60)+':'+String(d%60).padStart(2,'0');}
+window.bbMain=function(){
+ if(!bbSp||!window.spotPutar)return;var b=bbSp.querySelector('.tb-pp');if(!b)return;var p=window.spotPutar();
+ if(b.dataset.m!==String(p.main)){b.dataset.m=String(p.main);b.setAttribute('aria-label',p.main?'Jeda':'Putar');b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">'+(p.main?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M8 5v14l11-7z"/>')+'</svg>';}
+ bbSp.querySelector('.tb-bar i').style.width=(p.dur?Math.min(100,p.pos/p.dur*100):0)+'%';var w=bbSp.querySelectorAll('.tb-wk span');w[0].textContent=bbJam(p.pos);w[1].textContent=p.dur?bbJam(p.dur):'--:--';
+ b.hidden=p.polos;bbSp.querySelector('.tb-info').hidden=!p.polos;
+};
 window.bbLagu=function(){
  if(!bbSp||!bbOpen)return;var d=window.spotKartu?window.spotKartu():null,form=!d||bbGanti;
  var kunci=form?'form':[d.judul,d.thumb,d.x&&d.x.id].join('|');if(bbSp.dataset.k===kunci)return;bbSp.dataset.k=kunci;bbSp.textContent='';
@@ -6373,10 +6390,14 @@ window.bbLagu=function(){
   if(d.thumb){var im=hh('img',{class:'tb-cov',alt:'Sampul '+d.judul});im.onload=ulang;im.src=d.thumb;bbSp.append(im);}
   var t=d.x&&{track:'Lagu',album:'Album',playlist:'Playlist',artist:'Artis',episode:'Episode',show:'Podcast'}[d.x.t];
   bbSp.append(hh('b',{class:'tb-jd',text:d.judul}),hh('small',{class:'tb-sb',text:(t||'Lagu')+' · Spotify'}));
+  var bar=hh('div',{class:'tb-bar'}),wk=hh('div',{class:'tb-wk'}),pp=hh('button',{type:'button',class:'tb-pp'});bar.append(hh('i',{}));wk.append(hh('span',{}),hh('span',{}));
+  bar.onclick=function(e){var r=bar.getBoundingClientRect();window.spotGeser((e.clientX-r.left)/r.width);};
+  pp.onclick=function(){window.spotTombol();};
+  bbSp.append(bar,wk,pp,hh('small',{class:'tb-sb tb-info',text:'Pemutar tidak tersambung. Putar lewat Dynamic Island.',hidden:''}));
   var baris=hh('div',{class:'tb-r'}),bk=hh('button',{type:'button',class:'tb-b',text:'Buka di Spotify'}),gt=hh('button',{type:'button',class:'tb-b tb-gt',text:'Ganti'});
   bk.onclick=function(){if(d.x)window.open('https://open.spotify.com/'+d.x.t+'/'+d.x.id,'_blank','noopener');};
   gt.onclick=function(e){e.stopPropagation();bbGanti=true;window.bbLagu();};
-  baris.append(bk,gt);bbSp.append(baris);
+  baris.append(bk,gt);bbSp.append(baris);window.spotSiapkan();window.bbMain();
  }
  ulang();
 };
